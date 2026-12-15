@@ -1,5 +1,6 @@
 package com.example.yaad.feature.snap.data
 
+import android.util.Log
 import com.example.yaad.feature.snap.domain.PhotoPrompt
 import com.example.yaad.feature.snap.domain.PhotoReadException
 import com.example.yaad.feature.snap.domain.PhotoReadFailure
@@ -34,13 +35,12 @@ class GeminiPhotoReader @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: PhotoReadException) {
+            Log.w("YaadReader", "${e.javaClass.simpleName} ${e.reason}")
             throw e
         } catch (e: Exception) {
-            if (e.isNetworkError()) {
-                throw PhotoReadException(PhotoReadFailure.NETWORK, e)
-            } else {
-                throw PhotoReadException(PhotoReadFailure.UNKNOWN, e)
-            }
+            val failure = if (e.isNetworkError()) PhotoReadFailure.NETWORK else PhotoReadFailure.UNKNOWN
+            Log.w("YaadReader", "${e.javaClass.simpleName} $failure")
+            throw PhotoReadException(failure, e)
         }
     }
 }

@@ -10,4 +10,7 @@
     <string name="kind_whiteboard">whiteboard</string>
     <string name="kind_handwritten">handwritten</string>
     <string name="kind_other">other</string>
+    <string name="snap_sheet_title">Snap a note</string>
+    <string name="snap_take_photo">Take a photo</string>
+    <string name="snap_choose_photo">Choose a photo</string>
 </resources>
