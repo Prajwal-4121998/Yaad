@@ -2,10 +2,11 @@ package com.example.yaad.feature.notes.data
 
 import com.example.yaad.feature.notes.domain.Note
 import com.example.yaad.feature.notes.domain.NoteRepository
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class NoteRepositoryImpl(
+class NoteRepositoryImpl @Inject constructor(
     private val dao: NoteDao
 ) : NoteRepository {
 

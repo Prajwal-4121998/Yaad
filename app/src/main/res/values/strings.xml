@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">Yaad</string>
+    <string name="snap_button">Snap</string>
+    <string name="notes_empty_body">Snap a bill, an invite or a whiteboard.</string>
+    <string name="notes_error_title">Could not load notes</string>
+    <string name="notes_error_body">Could not load your notes.</string>
+    <string name="note_photo_description">Photo for %1$s</string>
+    <string name="kind_bill">bill</string>
+    <string name="kind_invite">invite</string>
+    <string name="kind_whiteboard">whiteboard</string>
+    <string name="kind_handwritten">handwritten</string>
+    <string name="kind_other">other</string>
 </resources>

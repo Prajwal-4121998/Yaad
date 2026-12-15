@@ -2,6 +2,8 @@ package com.example.yaad.feature.snap.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import com.example.yaad.feature.notes.domain.NoteKind
 import com.example.yaad.feature.notes.domain.NoteRepository
 import com.example.yaad.feature.snap.domain.NoteDraft
@@ -57,7 +59,8 @@ sealed interface SnapEvent {
     data object RetryClicked : SnapEvent
 }
 
-class SnapViewModel(
+@HiltViewModel
+class SnapViewModel @Inject constructor(
     private val photoReader: PhotoReader,
     private val noteRepository: NoteRepository,
     private val clock: Clock
