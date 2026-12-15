@@ -55,8 +55,7 @@ feature/snap/    ui, domain (PhotoReader, PhotoResult, trust rules), data (Gemin
 - Domain-to-UI mapping (label, tone) lives in one mappers file per feature.
 - Never show status by color alone. TalkBack semantics. 48dp touch targets.
 - Edge-to-edge insets handled. Light and dark mode.
-- Stitch is a visual reference only. Never copy hex colors or fonts. Never build the fake status bar or home bar.
-- Text input: hoisted state, imePadding, IME actions, nothing lost on rotation.
+- Stitch is a visual reference. Hex colors, fonts, type sizes and corner radii are mapped ONCE into core/designsystem/theme (Color.kt, Type.kt, Shape.kt, Dimens.kt) in a theme sync. Screens and components never contain hex colors, font names or raw sizes. They use theme tokens only. Never build the fake status bar or home bar.- Text input: hoisted state, imePadding, IME actions, nothing lost on rotation.
 - Photo: pinch or double-tap zoom, with contentDescription.
 - Warning cards ("Please check"): icon + heading + text, never color alone. Announce Reading and Unreadable to TalkBack.
 - Wide screens: center content with a max width. Adaptive layouts come later.
