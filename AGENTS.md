@@ -81,6 +81,10 @@ feature/snap/    ui, domain (PhotoReader, PhotoResult, trust rules), data (Gemin
 - Never commit. The owner commits.
 - If something is missing or unclear, ask. Never invent an API.
 - Final reply: max 10 lines, no code.
+- Run tests once, only for this task's classes (--tests). Never run assembleDebug; the test run compiles the app.
+- If a test fails: ONE fix attempt, ONE rerun. If it still fails, STOP. Report the failing test names and the first error line of each. Do not edit again.
+- Never weaken or delete a test to make it pass. Never retry the same fix.
+- A Gradle or Kotlin version error: STOP and report. Never upgrade versions on your own.
 
 ## Do not
 - No CameraX, no OCR or ML Kit, no WorkManager, no DataStore.
