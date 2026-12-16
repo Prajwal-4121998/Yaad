@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import com.example.yaad.core.designsystem.theme.Dimens
 
 @Composable
@@ -42,7 +43,7 @@ fun YaadKindChip(
                 contentDescription = null,
                 modifier = Modifier.size(Dimens.chipIconSize)
             )
-            Spacer(modifier = Modifier.width(Dimens.xs))
+            Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium

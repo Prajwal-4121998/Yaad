@@ -2,6 +2,7 @@
     <string name="app_name">Yaad</string>
     <string name="snap_button">Snap</string>
     <string name="notes_empty_body">Snap a bill, an invite or a whiteboard.</string>
+    <string name="notes_loading">Loading your notes…</string>
     <string name="notes_error_title">Could not load notes</string>
     <string name="notes_error_body">Could not load your notes.</string>
     <string name="note_photo_description">Photo for %1$s</string>
@@ -13,4 +14,67 @@
     <string name="snap_sheet_title">Snap a note</string>
     <string name="snap_take_photo">Take a photo</string>
     <string name="snap_choose_photo">Choose a photo</string>
+
+    <string name="review_title_screen">Review note</string>
+    <string name="review_tap_to_zoom">Tap to zoom</string>
+    <string name="review_tap_to_zoom_description">Tap to zoom photo</string>
+    <string name="review_please_check">Please check:</string>
+    <string name="review_label_title">Title</string>
+    <string name="review_label_date">Date</string>
+    <string name="review_no_date">No date</string>
+    <string name="review_choose_date">Choose date</string>
+    <string name="review_clear_date">Clear date</string>
+    <string name="review_label_amount">Amount</string>
+    <string name="review_no_amount">No amount</string>
+    <string name="review_amount_error">Enter a number above 0</string>
+    <string name="review_label_todos">To-dos</string>
+    <string name="review_todos_helper">One to-do per line</string>
+    <string name="review_label_text">Text</string>
+    <string name="review_disclaimer">Photos are sent to Gemini to be read.</string>
+    <string name="review_save_failed">Could not save. Try again.</string>
+    <string name="review_save">Save</string>
+    <string name="review_discard">Discard</string>
+    <string name="review_retake">Retake</string>
+    <string name="review_try_again">Try again</string>
+    <string name="review_cancel">Cancel</string>
+    <string name="snap_reading_title">Reading your photo...</string>
+    <string name="snap_reading_talkback">Reading</string>
+    <string name="snap_unreadable_body">I can\'t read this photo. Try again with more light.</string>
+    <string name="snap_unreadable_talkback">Unreadable photo</string>
+    <string name="snap_error_network">Could not reach Gemini. Check your internet.</string>
+    <string name="snap_error_unknown">Something went wrong.</string>
+    <string name="snap_zoom_close">Close photo</string>
+    <string name="snap_photo_placeholder">Photo preview</string>
+
+    <!-- Note Detail & Meaning Lab -->
+    <string name="note_detail_back">Back to notes</string>
+    <string name="note_detail_todos_heading">To-dos</string>
+    <string name="note_detail_similar_heading">Similar notes</string>
+    <string name="note_detail_not_found_title">Note not found</string>
+    <string name="note_detail_not_found_body">This note could not be found.</string>
+    <string name="note_detail_loading">Loading note…</string>
+
+    <string name="meaning_lab_title">Similar notes states</string>
+    <string name="meaning_lab_back">Back to note</string>
+    <string name="meaning_lab_loading_label">1. Loading</string>
+    <string name="meaning_lab_loading_body">Loading the meaning model…</string>
+    <string name="meaning_lab_empty_label">2. Empty</string>
+    <string name="meaning_lab_empty_body">No similar notes yet</string>
+    <string name="meaning_lab_model_missing_label">3. Model missing</string>
+    <string name="meaning_lab_model_missing_title">Meaning model not found</string>
+    <string name="meaning_lab_model_missing_body">Push the on-device embedding model to your phone over USB to find similar notes offline.</string>
+    <string name="meaning_lab_adb_command">adb push %1$s %2$s</string>
+    <string name="meaning_lab_copy_adb">Copy adb command</string>
+    <string name="meaning_lab_error_label">4. Error</string>
+    <string name="meaning_lab_error_body">Could not load similar notes. Please try again.</string>
+    <string name="meaning_lab_retry">Retry</string>
+    <string name="meaning_lab_score_high">High</string>
+    <string name="meaning_lab_score_good">Good</string>
+    <string name="meaning_lab_score_fair">Fair</string>
+    <string name="meaning_lab_text_a">Text A</string>
+    <string name="meaning_lab_text_b">Text B</string>
+    <string name="meaning_lab_compare">Compare</string>
+    <string name="meaning_lab_load_test_pairs">Load test pairs</string>
+    <string name="meaning_lab_history_heading">Comparison History</string>
+    <string name="meaning_lab_open_lab">Open meaning lab</string>
 </resources>

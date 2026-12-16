@@ -24,4 +24,30 @@ object Dimens {
     val emptyIllustrationSize: Dp = 148.dp
     val emptyTextMaxWidth: Dp = 260.dp
     val listBottomPadding: Dp = 88.dp
+
+    val photoHeight: Dp = 192.dp
+    val iconContainerSize: Dp = 64.dp
+    val spinnerSize: Dp = 36.dp
+    val spinnerStrokeWidth: Dp = 4.dp
+    val iconSizeLg: Dp = 32.dp
+    val iconSizeMd: Dp = 24.dp
+    val iconSizeSm: Dp = 22.dp
+    val iconSizeXs: Dp = 18.dp
+    val iconSizeTiny: Dp = 20.dp
+    val unreadableTextMaxWidth: Dp = 280.dp
+    val actionButtonsMaxWidth: Dp = 240.dp
+    val textFieldMinHeight: Dp = 48.dp
+    val textAreaMinHeightShort: Dp = 72.dp
+    val textAreaMinHeightLong: Dp = 120.dp
+    val zoomBadgeHeight: Dp = 36.dp
+    val scrimAlpha: Float = 0.75f
+    val photoDimAlpha: Float = 0.25f
+    val zoomOverlayAlpha: Float = 0.80f
+    val zoomMinScale: Float = 1f
+    val zoomMaxScale: Float = 5f
+    val topBarMinHeight: Dp = 64.dp
+    val similarCardMinHeight: Dp = 64.dp
+    val borderWidth: Dp = 1.dp
+    val badgeHorizontalPadding: Dp = 10.dp
+    val badgeVerticalPadding: Dp = 4.dp
 }

@@ -8,26 +8,32 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -36,12 +42,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.example.yaad.R
+import com.example.yaad.core.designsystem.components.EmptyIllustration
 import com.example.yaad.core.designsystem.components.YaadKindChip
 import com.example.yaad.core.designsystem.components.YaadStateMessage
 import com.example.yaad.core.designsystem.theme.Dimens
@@ -55,6 +64,8 @@ import java.time.LocalDate
 @Composable
 fun NotesRoute(
     onSnapClick: () -> Unit,
+    onNoteClick: (Long) -> Unit = {},
+    onMeaningLabClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: NotesViewModel = hiltViewModel()
 ) {
@@ -62,6 +73,8 @@ fun NotesRoute(
     NotesContent(
         state = uiState,
         onSnapClick = onSnapClick,
+        onNoteClick = onNoteClick,
+        onMeaningLabClick = onMeaningLabClick,
         modifier = modifier
     )
 }
@@ -71,38 +84,69 @@ fun NotesRoute(
 fun NotesContent(
     state: NotesUiState,
     onSnapClick: () -> Unit,
+    onNoteClick: (Long) -> Unit = {},
+    onMeaningLabClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(
+                        start = Dimens.pageMargin,
+                        end = Dimens.pageMargin,
+                        top = Dimens.xl,
+                        bottom = Dimens.lg
+                    )
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
                         text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.headlineLarge
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
+                    IconButton(
+                        onClick = onMeaningLabClick,
+                        modifier = Modifier.size(Dimens.minTouchTarget)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Science,
+                            contentDescription = stringResource(R.string.meaning_lab_open_lab),
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
-            )
+            }
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onSnapClick,
-                icon = {
-                    Icon(
-                        imageVector = Icons.Outlined.PhotoCamera,
-                        contentDescription = null
-                    )
-                },
-                text = {
-                    Text(
-                        text = stringResource(R.string.snap_button),
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                },
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            )
+            if (state is NotesUiState.Content) {
+                ExtendedFloatingActionButton(
+                    onClick = onSnapClick,
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Outlined.PhotoCamera,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = stringResource(R.string.snap_button),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    },
+                    shape = MaterialTheme.shapes.medium,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
         }
     ) { innerPadding ->
         Box(
@@ -116,18 +160,64 @@ fun NotesContent(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator()
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(Dimens.md)
+                        ) {
+                            CircularProgressIndicator()
+                            Text(
+                                text = stringResource(R.string.notes_loading),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
                 is NotesUiState.Empty -> {
-                    YaadStateMessage(
-                        icon = Icons.Outlined.PhotoCamera,
-                        title = "",
-                        body = stringResource(R.string.notes_empty_body),
-                        actionLabel = stringResource(R.string.snap_button),
-                        onAction = onSnapClick,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = Dimens.pageMargin),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .fillMaxHeight(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(Dimens.xl, Alignment.CenterVertically)
+                        ) {
+                            EmptyIllustration(
+                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                            )
+                            Text(
+                                text = stringResource(R.string.notes_empty_body),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .align(Alignment.CenterHorizontally)
+                                    .widthIn(max = Dimens.emptyTextMaxWidth)
+                            )
+                            Button(
+                                onClick = onSnapClick,
+                                shape = CircleShape,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
+                                ),
+                                contentPadding = PaddingValues(horizontal = 32.dp, vertical = 0.dp),
+                                modifier = Modifier
+                                    .align(Alignment.CenterHorizontally)
+                                    .defaultMinSize(minHeight = Dimens.minTouchTarget)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.snap_button),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                        }
+                    }
                 }
                 is NotesUiState.Content -> {
                     Box(
@@ -148,7 +238,10 @@ fun NotesContent(
                                 items = state.notes,
                                 key = { note -> note.id }
                             ) { note ->
-                                NoteCard(note = note)
+                                NoteCard(
+                                    note = note,
+                                    onClick = { onNoteClick(note.id) }
+                                )
                             }
                         }
                     }
@@ -169,14 +262,16 @@ fun NotesContent(
 @Composable
 private fun NoteCard(
     note: Note,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
+        onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = Dimens.cardMinHeight)
             .semantics(mergeDescendants = true) {},
-        shape = MaterialTheme.shapes.small,
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(
             width = 1.dp,
@@ -194,7 +289,7 @@ private fun NoteCard(
             )
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(Dimens.xs)
+                verticalArrangement = Arrangement.spacedBy(if (note.date != null) 6.dp else Dimens.sm)
             ) {
                 Text(
                     text = note.title,
@@ -204,7 +299,9 @@ private fun NoteCard(
                 note.date?.let { date ->
                     Text(
                         text = date.toFormattedMediumString(),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.merge(
+                            TextStyle(fontFeatureSettings = "tnum")
+                        ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -225,7 +322,7 @@ private fun NoteImage(
     title: String,
     modifier: Modifier = Modifier
 ) {
-    val imageShape = MaterialTheme.shapes.extraSmall
+    val imageShape = MaterialTheme.shapes.small
     val photoDescription = stringResource(R.string.note_photo_description, title)
     if (!photoPath.isNullOrBlank()) {
         AsyncImage(
@@ -253,7 +350,7 @@ private fun NoteImage(
     }
 }
 
-@PreviewLightDark
+@Preview(device = "spec:width=390dp,height=915dp")
 @Composable
 private fun NotesContentLoadingPreview() {
     YaadTheme {
@@ -264,7 +361,7 @@ private fun NotesContentLoadingPreview() {
     }
 }
 
-@PreviewLightDark
+@Preview(device = "spec:width=390dp,height=915dp")
 @Composable
 private fun NotesContentEmptyPreview() {
     YaadTheme {
@@ -275,7 +372,7 @@ private fun NotesContentEmptyPreview() {
     }
 }
 
-@PreviewLightDark
+@Preview(device = "spec:width=390dp,height=915dp")
 @Composable
 private fun NotesContentContentPreview() {
     val sampleNotes = listOf(
@@ -343,7 +440,7 @@ private fun NotesContentContentPreview() {
     }
 }
 
-@PreviewLightDark
+@Preview(device = "spec:width=390dp,height=915dp")
 @Composable
 private fun NotesContentErrorPreview() {
     YaadTheme {

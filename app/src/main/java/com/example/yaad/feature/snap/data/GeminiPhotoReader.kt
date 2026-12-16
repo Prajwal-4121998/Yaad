@@ -35,11 +35,29 @@ class GeminiPhotoReader @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: PhotoReadException) {
-            Log.w("YaadReader", "${e.javaClass.simpleName} ${e.reason}")
+//            Log.w("YaadReader", "${e.javaClass.simpleName} ${e.reason}")
+            // TEMP debug line. Remove before the final commit of the day.
+            Log.w(
+                "YaadReader",
+                e.javaClass.simpleName +
+                        " | " + (e.message ?: "no message").replace('\n', ' ').take(300) +
+                        " | " + e.stackTrace.take(3).joinToString(" < ") {
+                    it.className.substringAfterLast('.') + "." + it.methodName + ":" + it.lineNumber
+                }
+            )
             throw e
         } catch (e: Exception) {
             val failure = if (e.isNetworkError()) PhotoReadFailure.NETWORK else PhotoReadFailure.UNKNOWN
-            Log.w("YaadReader", "${e.javaClass.simpleName} $failure")
+//            Log.w("YaadReader", "${e.javaClass.simpleName} $failure")
+            // TEMP debug line. Remove before the final commit of the day.
+            Log.w(
+                "YaadReader",
+                e.javaClass.simpleName +
+                        " | " + (e.message ?: "no message").replace('\n', ' ').take(300) +
+                        " | " + e.stackTrace.take(3).joinToString(" < ") {
+                    it.className.substringAfterLast('.') + "." + it.methodName + ":" + it.lineNumber
+                }
+            )
             throw PhotoReadException(failure, e)
         }
     }
