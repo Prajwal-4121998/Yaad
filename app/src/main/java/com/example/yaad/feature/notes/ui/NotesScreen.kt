@@ -66,6 +66,7 @@ fun NotesRoute(
     onSnapClick: () -> Unit,
     onNoteClick: (Long) -> Unit = {},
     onMeaningLabClick: () -> Unit = {},
+    onDebugClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     viewModel: NotesViewModel = hiltViewModel()
 ) {
@@ -75,6 +76,7 @@ fun NotesRoute(
         onSnapClick = onSnapClick,
         onNoteClick = onNoteClick,
         onMeaningLabClick = onMeaningLabClick,
+        onDebugClick = onDebugClick,
         modifier = modifier
     )
 }
@@ -86,6 +88,7 @@ fun NotesContent(
     onSnapClick: () -> Unit,
     onNoteClick: (Long) -> Unit = {},
     onMeaningLabClick: () -> Unit = {},
+    onDebugClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -112,15 +115,32 @@ fun NotesContent(
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    IconButton(
-                        onClick = onMeaningLabClick,
-                        modifier = Modifier.size(Dimens.minTouchTarget)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(Dimens.xs),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Science,
-                            contentDescription = stringResource(R.string.meaning_lab_open_lab),
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
+                        if (onDebugClick != null) {
+                            IconButton(
+                                onClick = onDebugClick,
+                                modifier = Modifier.size(Dimens.minTouchTarget)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Science,
+                                    contentDescription = stringResource(R.string.lab_size_lab_description),
+                                    tint = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+                        IconButton(
+                            onClick = onMeaningLabClick,
+                            modifier = Modifier.size(Dimens.minTouchTarget)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Science,
+                                contentDescription = stringResource(R.string.meaning_lab_open_lab),
+                                tint = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     }
                 }
             }

@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
+import kotlin.math.sqrt
 
 class FindSimilarNotesTest {
 
@@ -35,15 +36,16 @@ class FindSimilarNotesTest {
         val all = listOf(targetNote, noteSameId, noteHigh, noteHighest, noteMedium, noteLow, noteBelowLimit)
 
         val embedder = FakeTextEmbedder { text, _, _ ->
-            val vec = when {
-                text.contains("Buy milk and eggs") -> floatArrayOf(1f, 0f)
-                text.contains("Eggs") -> floatArrayOf(0.95f, 0.05f)
-                text.contains("Milk") -> floatArrayOf(0.9f, 0.1f)
-                text.contains("Bread") -> floatArrayOf(0.7f, 0.3f)
-                text.contains("Random") -> floatArrayOf(0.6f, 0.4f)
-                text.contains("Car") -> floatArrayOf(0.1f, 0.9f)
-                else -> floatArrayOf(1f, 0f)
+            val score = when {
+                text.contains("Buy milk and eggs") -> 1f
+                text.contains("Eggs") -> 0.95f
+                text.contains("Milk") -> 0.90f
+                text.contains("Bread") -> SIMILARITY_LIMIT + 0.05f
+                text.contains("Random") -> SIMILARITY_LIMIT - 0.10f
+                text.contains("Car") -> 0.10f
+                else -> 1f
             }
+            val vec = floatArrayOf(score, sqrt(1f - score * score))
             EmbedResult.Ready(VectorMath.normalize(vec))
         }
 

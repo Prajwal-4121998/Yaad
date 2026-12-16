@@ -77,4 +77,28 @@
     <string name="meaning_lab_load_test_pairs">Load test pairs</string>
     <string name="meaning_lab_history_heading">Comparison History</string>
     <string name="meaning_lab_open_lab">Open meaning lab</string>
+
+    <!-- Size lab -->
+    <string name="lab_size_lab_title">Size lab</string>
+    <string name="lab_size_lab_description">Size lab</string>
+    <string name="lab_pick_photo">Pick a photo</string>
+    <string name="lab_hint">Same photo at three sizes. Compare the text.</string>
+    <string name="lab_running">Running size comparison…</string>
+    <string name="lab_error_title">Could not run size lab</string>
+    <string name="lab_error_body">Something went wrong while running the size comparison.</string>
+    <string name="lab_size_px">Size: %1$d px</string>
+    <string name="lab_kb">%1$d KB</string>
+    <string name="lab_image_tokens">Tokens: %1$d</string>
+    <string name="lab_image_tokens_na">Tokens: n/a</string>
+    <string name="lab_time_ms">%1$d ms</string>
+    <string name="lab_readable">Readable: %1$s</string>
+    <string name="lab_yes">Yes</string>
+    <string name="lab_no">No</string>
+    <string name="lab_title_label">Title: %1$s</string>
+    <string name="lab_date_label">Date: %1$s</string>
+    <string name="lab_date_none">Date: none</string>
+    <string name="lab_amount_label">Amount: %1$s</string>
+    <string name="lab_amount_none">Amount: none</string>
+    <string name="lab_failed">Failed</string>
+    <string name="lab_run_again">Run again</string>
 </resources>

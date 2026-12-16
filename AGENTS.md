@@ -4,6 +4,7 @@
 - Kotlin, Jetpack Compose, Material 3. Package com.example.yaad. minSdk 26. Single :app module.
 - Hilt + KSP for DI.
 - Firebase AI Logic via the Firebase BoM. Model name lives in ONE constant in feature/snap/data.
+- Firebase App Check: debug provider in src/debug, Play Integrity in src/release (AppCheckSetup). Never log or commit debug tokens.
 - Room 3 (androidx.room3, with KSP and a SQLiteDriver). Never import androidx.room (that is Room 2).
 - Navigation 3 (androidx.navigation3). Keys are @Serializable.
 - Coil 3 (coil-compose only, no network artifact).
@@ -25,6 +26,7 @@ feature/notes/   ui, domain (Note, NoteRepository only), data (Room, repository,
 feature/snap/    ui, domain (PhotoReader, PhotoResult, trust rules), data (Gemini reader, DTO, photo files, di)
 - notes/domain has no use cases. The NoteRepository interface is enough.
 - snap/domain holds the trust rules. These are pure Kotlin.
+- Size lab (debug only, in feature/snap/ui): a dev tool to compare photo sizes. Not a product screen.
 
 ## Layer rules
 - ui imports domain only. Never data.
@@ -55,7 +57,9 @@ feature/snap/    ui, domain (PhotoReader, PhotoResult, trust rules), data (Gemin
 - Domain-to-UI mapping (label, tone) lives in one mappers file per feature.
 - Never show status by color alone. TalkBack semantics. 48dp touch targets.
 - Edge-to-edge insets handled. Light and dark mode.
-- Stitch is a visual reference. Hex colors, fonts, type sizes and corner radii are mapped ONCE into core/designsystem/theme (Color.kt, Type.kt, Shape.kt, Dimens.kt) in a theme sync. Screens and components never contain hex colors, font names or raw sizes. They use theme tokens only. Never build the fake status bar or home bar.- Text input: hoisted state, imePadding, IME actions, nothing lost on rotation.
+- Stitch is the truth for layout, sizes, spacing, radii, text styles, icons and texts. Hex colors, fonts, text styles and radii are mapped ONCE into core/designsystem/theme (Color.kt, Type.kt, Shape.kt, Dimens.kt). Screens and components use theme tokens only, never hex values, font names or raw sizes. Never build the fake status bar or home bar.
+- New screen work: write a spec of the Stitch HTML first (padding, gaps, sizes, radii, text styles, order), map it to tokens, then build.
+- Text input: hoisted state, imePadding, IME actions, nothing lost on rotation.
 - Photo: pinch or double-tap zoom, with contentDescription.
 - Warning cards ("Please check"): icon + heading + text, never color alone. Announce Reading and Unreadable to TalkBack.
 - Wide screens: center content with a max width. Adaptive layouts come later.
@@ -68,6 +72,7 @@ feature/snap/    ui, domain (PhotoReader, PhotoResult, trust rules), data (Gemin
 - Gemini is faked in tests. The emulator cannot prove model accuracy. Say so honestly.
 - Before writing Room 3 tests, read the Room 3 docs for test setup.
 - Do not report test counts as fact. The owner counts from the XML.
+- Tests are only for pure logic: mappers, parsers, trust rules, ViewModels with fakes. No timing-heavy tests. Screens are proven by one assembleDebug.
 
 ## Commands (PowerShell)
 - Build: .\gradlew.bat :app:assembleDebug
@@ -80,15 +85,13 @@ feature/snap/    ui, domain (PhotoReader, PhotoResult, trust rules), data (Gemin
 - Never commit. The owner commits.
 - If something is missing or unclear, ask. Never invent an API.
 - Final reply: max 10 lines, no code.
-- Run tests once, only for this task's classes (--tests). Never run assembleDebug; the test run compiles the app.
-- If a test fails: ONE fix attempt, ONE rerun. If it still fails, STOP. Report the failing test names and the first error line of each. Do not edit again.
-- Never weaken or delete a test to make it pass. Never retry the same fix.
-- A Gradle or Kotlin version error: STOP and report. Never upgrade versions on your own.
+- Run tests once, only for this task's classes (--tests). Never run assembleDebug for tests; the test run compiles the app. For screens, one assembleDebug is the proof.
+- If a test or build fails: ONE fix attempt, ONE rerun. If it still fails, STOP. Report the failing names and the first error line of each. Never weaken or delete a test to make it pass.
+- A Gradle, Kotlin or KSP version error: STOP and report. Never upgrade versions on your own.
 
 ## Do not
 - No CameraX, no OCR or ML Kit, no WorkManager, no DataStore.
 - No cloud sync, no Firestore, no Firebase Storage.
-- No App Check enforcement code (ship day).
 - No extra modules. No pass-through use cases. No full MVI.
 - No adaptive list-detail layouts.
 - No hardcoded colors, sizes or strings.
