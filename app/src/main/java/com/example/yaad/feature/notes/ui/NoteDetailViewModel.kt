@@ -7,6 +7,7 @@ import com.example.yaad.feature.meaning.domain.FindSimilarNotes
 import com.example.yaad.feature.meaning.domain.SimilarNotesResult
 import com.example.yaad.feature.notes.domain.Note
 import com.example.yaad.feature.notes.domain.NoteRepository
+import com.example.yaad.navigation.NoteDetailKey
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -46,12 +47,14 @@ class NoteDetailViewModel @Inject constructor(
     private val findSimilarNotes: FindSimilarNotes
 ) : ViewModel() {
 
-    private val noteId: Long = savedStateHandle.get<Long>("noteId")
+    private val initialNoteId: Long = savedStateHandle.get<NoteDetailKey>("key")?.noteId
+        ?: savedStateHandle.get<Long>("noteId")
         ?: savedStateHandle.get<String>("noteId")?.toLongOrNull()
         ?: savedStateHandle.get<Long>("id")
         ?: savedStateHandle.get<String>("id")?.toLongOrNull()
         ?: 0L
 
+    private val _noteId = MutableStateFlow(initialNoteId)
     private val _currentNote = MutableStateFlow<Note?>(null)
     private val _allNotes = MutableStateFlow<List<Note>>(emptyList())
 
@@ -60,21 +63,31 @@ class NoteDetailViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            noteRepository.observeNotes().collect { notes ->
-                _allNotes.value = notes
-                val note = notes.find { it.id == noteId }
-                _currentNote.value = note
-                if (note == null) {
+            _noteId.collect { id ->
+                if (id <= 0L) {
                     _uiState.value = NoteDetailUiState.NotFound
                 } else {
-                    val currentSimilar = (_uiState.value as? NoteDetailUiState.Content)?.similar ?: SimilarUiState.Loading
-                    _uiState.value = NoteDetailUiState.Content(note, currentSimilar)
-                    if (currentSimilar is SimilarUiState.Loading) {
-                        computeSimilar(note, notes)
+                    noteRepository.observeNotes().collect { notes ->
+                        _allNotes.value = notes
+                        val note = notes.find { it.id == id }
+                        _currentNote.value = note
+                        if (note == null) {
+                            _uiState.value = NoteDetailUiState.NotFound
+                        } else {
+                            val currentSimilar = (_uiState.value as? NoteDetailUiState.Content)?.similar ?: SimilarUiState.Loading
+                            _uiState.value = NoteDetailUiState.Content(note, currentSimilar)
+                            if (currentSimilar is SimilarUiState.Loading) {
+                                computeSimilar(note, notes)
+                            }
+                        }
                     }
                 }
             }
         }
+    }
+
+    fun setNoteId(id: Long) {
+        _noteId.value = id
     }
 
     fun onEvent(event: NoteDetailEvent) {

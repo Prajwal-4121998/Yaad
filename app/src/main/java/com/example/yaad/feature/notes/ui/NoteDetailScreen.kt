@@ -62,6 +62,7 @@ import com.example.yaad.feature.notes.domain.Note
 import com.example.yaad.feature.notes.domain.NoteKind
 import java.time.Instant
 import java.time.LocalDate
+import androidx.compose.runtime.LaunchedEffect
 import java.util.Locale
 
 @Composable
@@ -69,8 +70,14 @@ fun NoteDetailRoute(
     onBackClick: () -> Unit,
     onSimilarNoteClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    noteId: Long = 0L,
     viewModel: NoteDetailViewModel = hiltViewModel()
 ) {
+    LaunchedEffect(noteId) {
+        if (noteId > 0L) {
+            viewModel.setNoteId(noteId)
+        }
+    }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     NoteDetailContent(
         state = uiState,

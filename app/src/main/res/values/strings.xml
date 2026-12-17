@@ -82,8 +82,10 @@
     <string name="lab_size_lab_title">Size lab</string>
     <string name="lab_size_lab_description">Size lab</string>
     <string name="lab_pick_photo">Pick a photo</string>
-    <string name="lab_hint">Same photo at three sizes. Compare the text.</string>
+    <string name="lab_hint">Same photo at three sizes. Costs 3 Gemini calls.</string>
+    <string name="lab_run_comparison">Run comparison</string>
     <string name="lab_running">Running size comparison…</string>
+    <string name="lab_comparison_failed">Comparison failed. Try again.</string>
     <string name="lab_error_title">Could not run size lab</string>
     <string name="lab_error_body">Something went wrong while running the size comparison.</string>
     <string name="lab_size_px">Size: %1$d px</string>
@@ -91,6 +93,7 @@
     <string name="lab_image_tokens">Tokens: %1$d</string>
     <string name="lab_image_tokens_na">Tokens: n/a</string>
     <string name="lab_time_ms">%1$d ms</string>
+    <string name="lab_header_format">%1$d px · %2$d KB · %3$s · %4$.1f s</string>
     <string name="lab_readable">Readable: %1$s</string>
     <string name="lab_yes">Yes</string>
     <string name="lab_no">No</string>
@@ -101,4 +104,48 @@
     <string name="lab_amount_none">Amount: none</string>
     <string name="lab_failed">Failed</string>
     <string name="lab_run_again">Run again</string>
+    <string name="lab_baseline_tag">Largest (baseline)</string>
+    <string name="lab_same_as_largest">Same as largest</string>
+    <string name="lab_differs_from_largest">Differs from largest</string>
+    <!-- Search & Test Search -->
+    <string name="search_title">Search</string>
+    <string name="search_back_to_notes">Back to notes</string>
+    <string name="search_placeholder">Search your notes</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_mode_words">Words</string>
+    <string name="search_mode_meaning">Meaning</string>
+    <string name="search_mode_both">Both</string>
+    <string name="search_test_my_search">Test my search</string>
+    <string name="search_indexing">Indexing your notes…</string>
+    <string name="search_model_missing">Meaning search is off. Model file missing.</string>
+    <string name="search_empty_body">Nothing close to that. Try other words.</string>
+    <string name="search_item_meaning_and_words">meaning %1$.2f · %2$s</string>
+    <plurals name="search_item_words">
+        <item quantity="one">%1$d word</item>
+        <item quantity="other">%1$d words</item>
+    </plurals>
+
+    <string name="test_search_title">Test my search</string>
+    <string name="test_search_back">Back to search</string>
+    <string name="test_search_index_stats">Notes %1$d · Chunks %2$d</string>
+    <string name="test_search_indexing">Indexing…</string>
+    <string name="test_search_chunk_size">Chunk size</string>
+    <string name="test_search_rebuild_index">Rebuild index</string>
+    <string name="test_search_test_questions">Test questions</string>
+    <string name="test_search_add_question_placeholder">Add a test question</string>
+    <string name="test_search_pick_note">pick note</string>
+    <string name="test_search_add_probe">Add</string>
+    <string name="test_search_remove_probe">Remove question</string>
+    <string name="test_search_run">Run</string>
+    <string name="test_search_running">Running…</string>
+    <string name="test_search_running_status">Running %1$d test questions…</string>
+    <string name="test_search_results_heading">Results</string>
+    <string name="test_search_header_mode">Mode</string>
+    <string name="test_search_header_recall">Recall@5</string>
+    <string name="test_search_header_ms">ms per search</string>
+    <string name="test_search_recall_format">%1$d of %2$d</string>
+    <string name="test_search_ms_format">%1$d ms</string>
+    <string name="test_search_failed_questions">Failed questions</string>
+    <string name="test_search_expected_note">Expected: %1$s</string>
+    <string name="test_search_skipped_probes">Skipped %1$d probes (note deleted)</string>
 </resources>

@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,7 +36,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,9 +71,9 @@ import java.time.LocalDate
 @Composable
 fun NotesRoute(
     onSnapClick: () -> Unit,
+    onSearchClick: () -> Unit = {},
     onNoteClick: (Long) -> Unit = {},
     onMeaningLabClick: () -> Unit = {},
-    onDebugClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     viewModel: NotesViewModel = hiltViewModel()
 ) {
@@ -74,9 +81,9 @@ fun NotesRoute(
     NotesContent(
         state = uiState,
         onSnapClick = onSnapClick,
+        onSearchClick = onSearchClick,
         onNoteClick = onNoteClick,
         onMeaningLabClick = onMeaningLabClick,
-        onDebugClick = onDebugClick,
         modifier = modifier
     )
 }
@@ -86,11 +93,32 @@ fun NotesRoute(
 fun NotesContent(
     state: NotesUiState,
     onSnapClick: () -> Unit,
+    onSearchClick: () -> Unit = {},
     onNoteClick: (Long) -> Unit = {},
     onMeaningLabClick: () -> Unit = {},
-    onDebugClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    var displayState by remember { mutableStateOf(state) }
+    var spinnerShownAt by remember { mutableLongStateOf(0L) }
+
+    LaunchedEffect(state) {
+        if (state is NotesUiState.Loading) {
+            spinnerShownAt = 0L
+            displayState = NotesUiState.Loading
+            delay(300)
+            spinnerShownAt = System.currentTimeMillis()
+        } else {
+            if (spinnerShownAt > 0L) {
+                val elapsed = System.currentTimeMillis() - spinnerShownAt
+                val remaining = 400L - elapsed
+                if (remaining > 0L) {
+                    delay(remaining)
+                }
+            }
+            displayState = state
+        }
+    }
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -119,17 +147,15 @@ fun NotesContent(
                         horizontalArrangement = Arrangement.spacedBy(Dimens.xs),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (onDebugClick != null) {
-                            IconButton(
-                                onClick = onDebugClick,
-                                modifier = Modifier.size(Dimens.minTouchTarget)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Science,
-                                    contentDescription = stringResource(R.string.lab_size_lab_description),
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
+                        IconButton(
+                            onClick = onSearchClick,
+                            modifier = Modifier.size(Dimens.minTouchTarget)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Search,
+                                contentDescription = stringResource(R.string.search_title),
+                                tint = MaterialTheme.colorScheme.onSurface
+                            )
                         }
                         IconButton(
                             onClick = onMeaningLabClick,
@@ -146,7 +172,7 @@ fun NotesContent(
             }
         },
         floatingActionButton = {
-            if (state is NotesUiState.Content) {
+            if (displayState is NotesUiState.Content) {
                 ExtendedFloatingActionButton(
                     onClick = onSnapClick,
                     icon = {
@@ -174,23 +200,27 @@ fun NotesContent(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            when (state) {
+            when (val currentState = displayState) {
                 is NotesUiState.Loading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(Dimens.md)
+                    if (spinnerShownAt > 0L) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
                         ) {
-                            CircularProgressIndicator()
-                            Text(
-                                text = stringResource(R.string.notes_loading),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(Dimens.md)
+                            ) {
+                                CircularProgressIndicator()
+                                Text(
+                                    text = stringResource(R.string.notes_loading),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
+                    } else {
+                        Box(modifier = Modifier.fillMaxSize())
                     }
                 }
                 is NotesUiState.Empty -> {
@@ -255,7 +285,7 @@ fun NotesContent(
                             verticalArrangement = Arrangement.spacedBy(Dimens.md)
                         ) {
                             items(
-                                items = state.notes,
+                                items = currentState.notes,
                                 key = { note -> note.id }
                             ) { note ->
                                 NoteCard(

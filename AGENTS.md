@@ -26,7 +26,7 @@ feature/notes/   ui, domain (Note, NoteRepository only), data (Room, repository,
 feature/snap/    ui, domain (PhotoReader, PhotoResult, trust rules), data (Gemini reader, DTO, photo files, di)
 - notes/domain has no use cases. The NoteRepository interface is enough.
 - snap/domain holds the trust rules. These are pure Kotlin.
-- Size lab (debug only, in feature/snap/ui): a dev tool to compare photo sizes. Not a product screen.
+- Size lab (debug only): a bottom sheet in Review (feature/snap/ui) that compares the reviewed photo at 3 sizes. A dev tool, not a product feature.
 
 ## Layer rules
 - ui imports domain only. Never data.
@@ -58,6 +58,7 @@ feature/snap/    ui, domain (PhotoReader, PhotoResult, trust rules), data (Gemin
 - Never show status by color alone. TalkBack semantics. 48dp touch targets.
 - Edge-to-edge insets handled. Light and dark mode.
 - Stitch is the truth for layout, sizes, spacing, radii, text styles, icons and texts. Hex colors, fonts, text styles and radii are mapped ONCE into core/designsystem/theme (Color.kt, Type.kt, Shape.kt, Dimens.kt). Screens and components use theme tokens only, never hex values, font names or raw sizes. Never build the fake status bar or home bar.
+- Only exception to the hex rule: res/values(-night)/window_colors.xml, mirroring colorScheme.background for the window background.
 - New screen work: write a spec of the Stitch HTML first (padding, gaps, sizes, radii, text styles, order), map it to tokens, then build.
 - Text input: hoisted state, imePadding, IME actions, nothing lost on rotation.
 - Photo: pinch or double-tap zoom, with contentDescription.

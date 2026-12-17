@@ -4,21 +4,26 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -44,10 +49,13 @@ import com.example.yaad.feature.notes.domain.NoteKind
 import com.example.yaad.feature.snap.domain.PhotoReadFailure
 import java.time.LocalDate
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReviewContent(
     state: SnapUiState,
     sourcePhotoUri: String,
+    showSizeLabAction: Boolean,
+    onSizeLabClick: () -> Unit,
     onEvent: (SnapEvent) -> Unit,
     onPhotoClick: () -> Unit,
     onRetake: () -> Unit,
@@ -55,7 +63,15 @@ fun ReviewContent(
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surface,
+        topBar = {
+            if (state is SnapUiState.Review || state is SnapUiState.Unreadable) {
+                ReviewHeader(
+                    showSizeLabAction = showSizeLabAction,
+                    onSizeLabClick = onSizeLabClick
+                )
+            }
+        }
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -102,19 +118,16 @@ fun ReviewContent(
                         )
                     }
                     is SnapUiState.Review -> {
-                        Column(modifier = Modifier.fillMaxSize()) {
-                            ReviewHeader()
-                            ReviewForm(
-                                form = state.form,
-                                unsure = state.unsure,
-                                amountInvalid = state.amountInvalid,
-                                saveFailed = state.saveFailed,
-                                isSaving = state.isSaving,
-                                onEvent = onEvent,
-                                onPhotoClick = onPhotoClick,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
+                        ReviewForm(
+                            form = state.form,
+                            unsure = state.unsure,
+                            amountInvalid = state.amountInvalid,
+                            saveFailed = state.saveFailed,
+                            isSaving = state.isSaving,
+                            onEvent = onEvent,
+                            onPhotoClick = onPhotoClick,
+                            modifier = Modifier.fillMaxSize()
+                        )
                     }
                 }
             }
@@ -123,10 +136,15 @@ fun ReviewContent(
 }
 
 @Composable
-private fun ReviewHeader(modifier: Modifier = Modifier) {
-    Column(
+private fun ReviewHeader(
+    showSizeLabAction: Boolean,
+    onSizeLabClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
         modifier = modifier
             .fillMaxWidth()
+            .statusBarsPadding()
             .padding(
                 start = Dimens.pageMargin,
                 end = Dimens.pageMargin,
@@ -134,11 +152,29 @@ private fun ReviewHeader(modifier: Modifier = Modifier) {
                 bottom = Dimens.md
             )
     ) {
-        Text(
-            text = stringResource(R.string.review_title_screen),
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.review_title_screen),
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            if (showSizeLabAction) {
+                IconButton(
+                    onClick = onSizeLabClick,
+                    modifier = Modifier.size(Dimens.minTouchTarget)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Science,
+                        contentDescription = stringResource(R.string.lab_size_lab_description),
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -419,6 +455,8 @@ private fun ReviewFormUnsurePreview() {
                 unsure = listOf("customer no.", "total")
             ),
             sourcePhotoUri = "",
+            showSizeLabAction = true,
+            onSizeLabClick = {},
             onEvent = {},
             onPhotoClick = {},
             onRetake = {}
@@ -436,6 +474,8 @@ private fun ReviewFormEmptyDateAmountPreview() {
                 unsure = emptyList()
             ),
             sourcePhotoUri = "",
+            showSizeLabAction = false,
+            onSizeLabClick = {},
             onEvent = {},
             onPhotoClick = {},
             onRetake = {}
@@ -455,6 +495,8 @@ private fun ReviewFormErrorStatePreview() {
                 saveFailed = true
             ),
             sourcePhotoUri = "",
+            showSizeLabAction = false,
+            onSizeLabClick = {},
             onEvent = {},
             onPhotoClick = {},
             onRetake = {}
@@ -473,6 +515,8 @@ private fun ReviewFormSavingPreview() {
                 isSaving = true
             ),
             sourcePhotoUri = "",
+            showSizeLabAction = false,
+            onSizeLabClick = {},
             onEvent = {},
             onPhotoClick = {},
             onRetake = {}
@@ -487,6 +531,8 @@ private fun ReadingContentPreview() {
         ReviewContent(
             state = SnapUiState.Reading,
             sourcePhotoUri = "",
+            showSizeLabAction = false,
+            onSizeLabClick = {},
             onEvent = {},
             onPhotoClick = {},
             onRetake = {}
@@ -501,6 +547,8 @@ private fun UnreadableContentPreview() {
         ReviewContent(
             state = SnapUiState.Unreadable,
             sourcePhotoUri = "",
+            showSizeLabAction = true,
+            onSizeLabClick = {},
             onEvent = {},
             onPhotoClick = {},
             onRetake = {}
@@ -515,6 +563,8 @@ private fun ErrorNetworkPreview() {
         ReviewContent(
             state = SnapUiState.Error(PhotoReadFailure.NETWORK),
             sourcePhotoUri = "",
+            showSizeLabAction = false,
+            onSizeLabClick = {},
             onEvent = {},
             onPhotoClick = {},
             onRetake = {}
@@ -529,6 +579,8 @@ private fun ErrorUnknownPreview() {
         ReviewContent(
             state = SnapUiState.Error(PhotoReadFailure.UNKNOWN),
             sourcePhotoUri = "",
+            showSizeLabAction = false,
+            onSizeLabClick = {},
             onEvent = {},
             onPhotoClick = {},
             onRetake = {}

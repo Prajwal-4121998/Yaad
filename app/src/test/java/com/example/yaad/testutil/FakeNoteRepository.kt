@@ -25,4 +25,8 @@ class FakeNoteRepository : NoteRepository {
         notesFlow.value = newNotes
         return newNotes.size.toLong()
     }
+
+    override suspend fun getNotes(): List<Note> {
+        return notesFlow.value
+    }
 }

@@ -20,7 +20,9 @@ googleServices = "4.6.0"
 navigation3 = "1.2.2"
 hiltLifecycleViewmodelCompose = "1.3.0"
 coil = "3.6.1"
-litertlm = "0.20.1"   # or 0.18.0, see above
+litertlm = "0.20.1"
+work = "2.12.0"
+hiltWork = "1.4.0"
 
 
 [libraries]
@@ -58,6 +60,9 @@ coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref 
 firebase-appcheck-debug = { group = "com.google.firebase", name = "firebase-appcheck-debug" }
 firebase-appcheck-playintegrity = { group = "com.google.firebase", name = "firebase-appcheck-playintegrity" }
 litertlm-android = { group = "com.google.ai.edge.litertlm", name = "litertlm-android", version.ref = "litertlm" }
+androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
+androidx-hilt-work = { group = "androidx.hilt", name = "hilt-work", version.ref = "hiltWork" }
+androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", version.ref = "hiltWork" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

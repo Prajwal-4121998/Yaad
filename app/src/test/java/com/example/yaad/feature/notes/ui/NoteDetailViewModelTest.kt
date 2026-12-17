@@ -88,6 +88,54 @@ class NoteDetailViewModelTest {
     }
 
     @Test
+    fun firstStateIsLoading_neverNotFoundInitially() = runTest {
+        val repo = object : com.example.yaad.feature.notes.domain.NoteRepository {
+            override fun observeNotes(): kotlinx.coroutines.flow.Flow<List<Note>> = kotlinx.coroutines.flow.emptyFlow()
+            override suspend fun save(note: Note): Long = 0L
+            override suspend fun getNotes(): List<Note> = emptyList()
+        }
+        val embedder = FakeTextEmbedder()
+        val findSimilarNotes = FindSimilarNotes(embedder)
+        val savedStateHandle = SavedStateHandle(mapOf("noteId" to 1L))
+
+        val viewModel = NoteDetailViewModel(savedStateHandle, repo, findSimilarNotes)
+
+        assertEquals(NoteDetailUiState.Loading, viewModel.uiState.value)
+    }
+
+    @Test
+    fun invalidId_givesNotFoundImmediately() = runTest {
+        val repo = FakeNoteRepository()
+        val embedder = FakeTextEmbedder()
+        val findSimilarNotes = FindSimilarNotes(embedder)
+        val savedStateHandle = SavedStateHandle(mapOf("noteId" to 0L))
+
+        val viewModel = NoteDetailViewModel(savedStateHandle, repo, findSimilarNotes)
+
+        assertEquals(NoteDetailUiState.NotFound, viewModel.uiState.value)
+    }
+
+    @Test
+    fun noteDetail_navKeyInSavedStateHandle_findsNote() = runTest {
+        val note1 = Note(1L, NoteKind.OTHER, "Target Note", "Text", null, null, emptyList(), null, Instant.now())
+        val repo = FakeNoteRepository().apply {
+            notesFlow.value = listOf(note1)
+        }
+        val embedder = FakeTextEmbedder()
+        val findSimilarNotes = FindSimilarNotes(embedder)
+        val savedStateHandle = SavedStateHandle(mapOf("key" to com.example.yaad.navigation.NoteDetailKey(1L)))
+
+        val viewModel = NoteDetailViewModel(savedStateHandle, repo, findSimilarNotes)
+
+        viewModel.uiState.test {
+            val item = awaitItem()
+            val state = if (item is NoteDetailUiState.Loading) awaitItem() else item
+            assertTrue(state is NoteDetailUiState.Content)
+            assertEquals(note1, (state as NoteDetailUiState.Content).note)
+        }
+    }
+
+    @Test
     fun noteDetail_modelMissing() = runTest {
         val note1 = Note(1L, NoteKind.OTHER, "Target", "Text", null, null, emptyList(), null, Instant.now())
         val repo = FakeNoteRepository().apply {
