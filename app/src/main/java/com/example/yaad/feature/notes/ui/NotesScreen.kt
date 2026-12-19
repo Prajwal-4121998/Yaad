@@ -1,5 +1,6 @@
 package com.example.yaad.feature.notes.ui
 
+import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,12 +22,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material.icons.outlined.Science
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -71,9 +73,9 @@ import java.time.LocalDate
 @Composable
 fun NotesRoute(
     onSnapClick: () -> Unit,
-    onSearchClick: () -> Unit = {},
     onNoteClick: (Long) -> Unit = {},
     onMeaningLabClick: () -> Unit = {},
+    onTestSearchClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: NotesViewModel = hiltViewModel()
 ) {
@@ -81,9 +83,9 @@ fun NotesRoute(
     NotesContent(
         state = uiState,
         onSnapClick = onSnapClick,
-        onSearchClick = onSearchClick,
         onNoteClick = onNoteClick,
         onMeaningLabClick = onMeaningLabClick,
+        onTestSearchClick = onTestSearchClick,
         modifier = modifier
     )
 }
@@ -93,13 +95,15 @@ fun NotesRoute(
 fun NotesContent(
     state: NotesUiState,
     onSnapClick: () -> Unit,
-    onSearchClick: () -> Unit = {},
     onNoteClick: (Long) -> Unit = {},
     onMeaningLabClick: () -> Unit = {},
+    onTestSearchClick: () -> Unit = {},
+    initialMenuExpanded: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var displayState by remember { mutableStateOf(state) }
     var spinnerShownAt by remember { mutableLongStateOf(0L) }
+    var menuExpanded by remember { mutableStateOf(initialMenuExpanded) }
 
     LaunchedEffect(state) {
         if (state is NotesUiState.Loading) {
@@ -143,28 +147,45 @@ fun NotesContent(
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(Dimens.xs),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Box {
                         IconButton(
-                            onClick = onSearchClick,
+                            onClick = { menuExpanded = true },
                             modifier = Modifier.size(Dimens.minTouchTarget)
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.Search,
-                                contentDescription = stringResource(R.string.search_title),
+                                imageVector = Icons.Outlined.MoreVert,
+                                contentDescription = stringResource(R.string.notes_more_options),
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
-                        IconButton(
-                            onClick = onMeaningLabClick,
-                            modifier = Modifier.size(Dimens.minTouchTarget)
+                        DropdownMenu(
+                            expanded = menuExpanded,
+                            onDismissRequest = { menuExpanded = false }
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Science,
-                                contentDescription = stringResource(R.string.meaning_lab_open_lab),
-                                tint = MaterialTheme.colorScheme.onSurface
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = stringResource(R.string.notes_labs),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                },
+                                onClick = {},
+                                enabled = false
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.notes_meaning_lab)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onMeaningLabClick()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.notes_test_search)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onTestSearchClick()
+                                }
                             )
                         }
                     }
@@ -400,103 +421,73 @@ private fun NoteImage(
     }
 }
 
-@Preview(device = "spec:width=390dp,height=915dp")
-@Composable
-private fun NotesContentLoadingPreview() {
-    YaadTheme {
-        NotesContent(
-            state = NotesUiState.Loading,
-            onSnapClick = {}
-        )
-    }
-}
-
-@Preview(device = "spec:width=390dp,height=915dp")
-@Composable
-private fun NotesContentEmptyPreview() {
-    YaadTheme {
-        NotesContent(
-            state = NotesUiState.Empty,
-            onSnapClick = {}
-        )
-    }
-}
-
-@Preview(device = "spec:width=390dp,height=915dp")
-@Composable
-private fun NotesContentContentPreview() {
-    val sampleNotes = listOf(
-        Note(
-            id = 1,
-            kind = NoteKind.BILL,
-            title = "BESCOM bill",
-            text = "Electric bill for December",
-            date = LocalDate.of(2024, 12, 18),
-            amount = 1250.0,
-            todos = emptyList(),
-            photoPath = null,
-            createdAt = Instant.now()
-        ),
-        Note(
-            id = 2,
-            kind = NoteKind.INVITE,
-            title = "Rahul's wedding",
-            text = "Wedding ceremony at 6 PM",
-            date = LocalDate.of(2025, 1, 24),
-            amount = null,
-            todos = emptyList(),
-            photoPath = null,
-            createdAt = Instant.now()
-        ),
-        Note(
-            id = 3,
-            kind = NoteKind.WHITEBOARD,
-            title = "Sprint plan",
-            text = "Q1 Roadmap notes",
-            date = null,
-            amount = null,
-            todos = emptyList(),
-            photoPath = null,
-            createdAt = Instant.now()
-        ),
-        Note(
-            id = 4,
-            kind = NoteKind.HANDWRITTEN,
-            title = "Grocery list",
-            text = "Milk, Eggs, Bread",
-            date = null,
-            amount = null,
-            todos = emptyList(),
-            photoPath = null,
-            createdAt = Instant.now()
-        ),
-        Note(
-            id = 5,
-            kind = NoteKind.OTHER,
-            title = "Parking sign",
-            text = "Level 2 P4",
-            date = null,
-            amount = null,
-            todos = emptyList(),
-            photoPath = null,
-            createdAt = Instant.now()
-        )
+private val sampleNotesForPreview = listOf(
+    Note(
+        id = 1,
+        kind = NoteKind.BILL,
+        title = "BESCOM bill",
+        text = "Electric bill for December",
+        date = LocalDate.of(2024, 12, 18),
+        amount = 1250.0,
+        todos = emptyList(),
+        photoPath = null,
+        createdAt = Instant.now()
+    ),
+    Note(
+        id = 2,
+        kind = NoteKind.INVITE,
+        title = "Rahul's wedding",
+        text = "Wedding ceremony at 6 PM",
+        date = LocalDate.of(2025, 1, 24),
+        amount = null,
+        todos = emptyList(),
+        photoPath = null,
+        createdAt = Instant.now()
     )
-    YaadTheme {
+)
+
+@Preview(name = "Notes Menu Closed Light", device = "spec:width=390dp,height=915dp")
+@Composable
+private fun NotesMenuClosedLightPreview() {
+    YaadTheme(darkTheme = false) {
         NotesContent(
-            state = NotesUiState.Content(sampleNotes),
+            state = NotesUiState.Content(sampleNotesForPreview),
             onSnapClick = {}
         )
     }
 }
 
-@Preview(device = "spec:width=390dp,height=915dp")
+@Preview(name = "Notes Menu Closed Dark", device = "spec:width=390dp,height=915dp", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun NotesContentErrorPreview() {
-    YaadTheme {
+private fun NotesMenuClosedDarkPreview() {
+    YaadTheme(darkTheme = true) {
         NotesContent(
-            state = NotesUiState.Error,
+            state = NotesUiState.Content(sampleNotesForPreview),
             onSnapClick = {}
+        )
+    }
+}
+
+@Preview(name = "Notes Menu Open Light", device = "spec:width=390dp,height=915dp")
+@Composable
+private fun NotesMenuOpenLightPreview() {
+    YaadTheme(darkTheme = false) {
+        NotesContent(
+            state = NotesUiState.Content(sampleNotesForPreview),
+            onSnapClick = {},
+            initialMenuExpanded = true
+        )
+    }
+}
+
+@Preview(name = "Notes Menu Open Dark", device = "spec:width=390dp,height=915dp", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun NotesMenuOpenDarkPreview() {
+    YaadTheme(darkTheme = true) {
+        NotesContent(
+            state = NotesUiState.Content(sampleNotesForPreview),
+            onSnapClick = {},
+            initialMenuExpanded = true
         )
     }
 }

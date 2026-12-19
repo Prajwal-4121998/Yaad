@@ -46,9 +46,12 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -71,11 +74,19 @@ fun NoteDetailRoute(
     onSimilarNoteClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
     noteId: Long = 0L,
+    highlight: String = "",
     viewModel: NoteDetailViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(noteId) {
+    LaunchedEffect(noteId, highlight) {
         if (noteId > 0L) {
-            viewModel.setNoteId(noteId)
+            viewModel.setNoteId(noteId, highlight)
+        }
+    }
+    LaunchedEffect(Unit) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                NoteDetailEffect.Close -> onBackClick()
+            }
         }
     }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -114,21 +125,8 @@ fun NoteDetailContent(
             when (state) {
                 is NoteDetailUiState.Loading -> {
                     Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(Dimens.md)
-                        ) {
-                            CircularProgressIndicator()
-                            Text(
-                                text = stringResource(R.string.note_detail_loading),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
                 is NoteDetailUiState.NotFound -> {
                     YaadStateMessage(
@@ -160,12 +158,18 @@ fun NoteDetailContent(
                             }
                             if (state.note.text.isNotBlank()) {
                                 item {
-                                    NoteTextSection(text = state.note.text)
+                                    NoteTextSection(
+                                        text = state.note.text,
+                                        highlight = state.highlight
+                                    )
                                 }
                             }
                             if (state.note.todos.isNotEmpty()) {
                                 item {
-                                    NoteTodosSection(todos = state.note.todos)
+                                    NoteTodosSection(
+                                        todos = state.note.todos,
+                                        highlight = state.highlight
+                                    )
                                 }
                             }
                             item {
@@ -285,7 +289,8 @@ private fun NoteHeaderSection(
 @Composable
 private fun NoteTextSection(
     text: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    highlight: String = ""
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -297,11 +302,31 @@ private fun NoteTextSection(
         )
     ) {
         Box(modifier = Modifier.padding(Dimens.lg)) {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            val startIndex = if (highlight.isNotBlank()) text.indexOf(highlight, ignoreCase = true) else -1
+            if (startIndex != -1) {
+                val annotatedString = buildAnnotatedString {
+                    append(text.substring(0, startIndex))
+                    withStyle(
+                        style = SpanStyle(
+                            background = MaterialTheme.colorScheme.tertiaryContainer,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                    ) {
+                        append(text.substring(startIndex, startIndex + highlight.length))
+                    }
+                    append(text.substring(startIndex + highlight.length))
+                }
+                Text(
+                    text = annotatedString,
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            } else {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
         }
     }
 }
@@ -309,7 +334,8 @@ private fun NoteTextSection(
 @Composable
 private fun NoteTodosSection(
     todos: List<String>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    highlight: String = ""
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -348,11 +374,31 @@ private fun NoteTodosSection(
                                 .size(Dimens.iconSizeTiny)
                                 .padding(top = 2.dp)
                         )
-                        Text(
-                            text = todo,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        val startIndex = if (highlight.isNotBlank()) todo.indexOf(highlight, ignoreCase = true) else -1
+                        if (startIndex != -1) {
+                            val annotatedString = buildAnnotatedString {
+                                append(todo.substring(0, startIndex))
+                                withStyle(
+                                    style = SpanStyle(
+                                        background = MaterialTheme.colorScheme.tertiaryContainer,
+                                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                                    )
+                                ) {
+                                    append(todo.substring(startIndex, startIndex + highlight.length))
+                                }
+                                append(todo.substring(startIndex + highlight.length))
+                            }
+                            Text(
+                                text = annotatedString,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        } else {
+                            Text(
+                                text = todo,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     }
                 }
             }
@@ -766,6 +812,32 @@ private fun NoteDetailContentPreviewDark() {
     YaadTheme(darkTheme = true) {
         NoteDetailContent(
             state = NoteDetailUiState.Content(sampleNote, sampleSimilar),
+            onEvent = {},
+            onBackClick = {},
+            onSimilarNoteClick = {}
+        )
+    }
+}
+
+@Preview(name = "Note Detail Loading Light", device = "spec:width=390dp,height=884dp")
+@Composable
+private fun NoteDetailLoadingPreviewLight() {
+    YaadTheme(darkTheme = false) {
+        NoteDetailContent(
+            state = NoteDetailUiState.Loading,
+            onEvent = {},
+            onBackClick = {},
+            onSimilarNoteClick = {}
+        )
+    }
+}
+
+@Preview(name = "Note Detail Loading Dark", device = "spec:width=390dp,height=884dp", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun NoteDetailLoadingPreviewDark() {
+    YaadTheme(darkTheme = true) {
+        NoteDetailContent(
+            state = NoteDetailUiState.Loading,
             onEvent = {},
             onBackClick = {},
             onSimilarNoteClick = {}

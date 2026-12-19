@@ -11,9 +11,12 @@ import com.example.yaad.navigation.NoteDetailKey
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 sealed interface SimilarUiState {
@@ -33,11 +36,15 @@ data class SimilarItem(
 sealed interface NoteDetailUiState {
     data object Loading : NoteDetailUiState
     data object NotFound : NoteDetailUiState
-    data class Content(val note: Note, val similar: SimilarUiState) : NoteDetailUiState
+    data class Content(val note: Note, val similar: SimilarUiState, val highlight: String = "") : NoteDetailUiState
 }
 
 sealed interface NoteDetailEvent {
     data object Retry : NoteDetailEvent
+}
+
+sealed interface NoteDetailEffect {
+    data object Close : NoteDetailEffect
 }
 
 @HiltViewModel
@@ -54,12 +61,20 @@ class NoteDetailViewModel @Inject constructor(
         ?: savedStateHandle.get<String>("id")?.toLongOrNull()
         ?: 0L
 
+    private val initialHighlight: String = savedStateHandle.get<NoteDetailKey>("key")?.highlight
+        ?: savedStateHandle.get<String>("highlight")
+        ?: ""
+
     private val _noteId = MutableStateFlow(initialNoteId)
+    private val _highlight = MutableStateFlow(initialHighlight)
     private val _currentNote = MutableStateFlow<Note?>(null)
     private val _allNotes = MutableStateFlow<List<Note>>(emptyList())
 
     private val _uiState = MutableStateFlow<NoteDetailUiState>(NoteDetailUiState.Loading)
     val uiState: StateFlow<NoteDetailUiState> = _uiState.asStateFlow()
+
+    private val _effects = Channel<NoteDetailEffect>(Channel.BUFFERED)
+    val effects: Flow<NoteDetailEffect> = _effects.receiveAsFlow()
 
     init {
         viewModelScope.launch {
@@ -67,26 +82,35 @@ class NoteDetailViewModel @Inject constructor(
                 if (id <= 0L) {
                     _uiState.value = NoteDetailUiState.NotFound
                 } else {
+                    var hasAnswered = false
                     noteRepository.observeNotes().collect { notes ->
                         _allNotes.value = notes
                         val note = notes.find { it.id == id }
                         _currentNote.value = note
                         if (note == null) {
-                            _uiState.value = NoteDetailUiState.NotFound
+                            if (hasAnswered) {
+                                _effects.trySend(NoteDetailEffect.Close)
+                            } else {
+                                _uiState.value = NoteDetailUiState.NotFound
+                            }
                         } else {
                             val currentSimilar = (_uiState.value as? NoteDetailUiState.Content)?.similar ?: SimilarUiState.Loading
-                            _uiState.value = NoteDetailUiState.Content(note, currentSimilar)
+                            _uiState.value = NoteDetailUiState.Content(note, currentSimilar, _highlight.value)
                             if (currentSimilar is SimilarUiState.Loading) {
                                 computeSimilar(note, notes)
                             }
                         }
+                        hasAnswered = true
                     }
                 }
             }
         }
     }
 
-    fun setNoteId(id: Long) {
+    fun setNoteId(id: Long, highlight: String = "") {
+        if (highlight.isNotEmpty()) {
+            _highlight.value = highlight
+        }
         _noteId.value = id
     }
 

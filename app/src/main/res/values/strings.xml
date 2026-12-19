@@ -148,4 +148,44 @@
     <string name="test_search_failed_questions">Failed questions</string>
     <string name="test_search_expected_note">Expected: %1$s</string>
     <string name="test_search_skipped_probes">Skipped %1$d probes (note deleted)</string>
+
+    <!-- Ask -->
+    <string name="ask_title">Ask your notes</string>
+    <string name="ask_back_to_notes">Back to notes</string>
+    <string name="ask_empty_title">Ask your notes</string>
+    <string name="ask_empty_body">Ask a question about anything you\'ve snapped.</string>
+    <string name="ask_example_1">When is the power bill due?</string>
+    <string name="ask_example_2">Where is Rahul\'s wedding?</string>
+    <string name="ask_example_3">What\'s on my grocery list?</string>
+    <string name="ask_placeholder">Ask a question…</string>
+    <string name="ask_send">Send</string>
+    <string name="ask_searching">Searching your notes…</string>
+    <string name="ask_from_your_notes">From your notes:</string>
+    <plurals name="ask_reading_plurals">
+        <item quantity="one">Reading %1$d note…</item>
+        <item quantity="other">Reading %1$d notes…</item>
+    </plurals>
+    <plurals name="ask_sent_count">
+        <item quantity="one">%1$d piece of your notes was sent to Gemini.</item>
+        <item quantity="other">%1$d pieces of your notes were sent to Gemini.</item>
+    </plurals>
+    <string name="ask_not_in_notes_title">I couldn\'t find that in your notes</string>
+    <string name="ask_not_in_notes_body_no_close">None of your saved notes mention that.</string>
+    <string name="ask_not_in_notes_body_said_no">I couldn\'t find an answer to that in your notes.</string>
+    <string name="ask_not_in_notes_body_unverified">I couldn\'t verify an answer from your notes.</string>
+    <string name="ask_search_instead">Search instead</string>
+    <string name="ask_error_network">Could not reach Gemini. Check your internet.</string>
+    <string name="ask_try_again">Try again</string>
+    <string name="ask_citation_description">Source note %1$s</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_notes">Notes</string>
+    <string name="tab_search">Search</string>
+    <string name="tab_ask">Ask</string>
+
+    <!-- Notes Overflow Menu & Labs -->
+    <string name="notes_more_options">More options</string>
+    <string name="notes_labs">Labs</string>
+    <string name="notes_meaning_lab">Meaning lab</string>
+    <string name="notes_test_search">Test my search</string>
 </resources>

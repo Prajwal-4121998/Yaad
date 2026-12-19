@@ -148,7 +148,12 @@ class SearchNotes @Inject constructor(
         topMeaningHits.forEachIndexed { index, hit ->
             val rank = index + 1
             rrfScores[hit.noteId] = rrfScores.getOrDefault(hit.noteId, 0f) + (1f / (60f + rank))
-            hitMap[hit.noteId] = hit
+            val existing = hitMap[hit.noteId]
+            if (existing != null) {
+                hitMap[hit.noteId] = existing.copy(cosine = hit.cosine)
+            } else {
+                hitMap[hit.noteId] = hit
+            }
         }
 
         val sortedNoteIds = rrfScores.entries.sortedByDescending { it.value }.map { it.key }

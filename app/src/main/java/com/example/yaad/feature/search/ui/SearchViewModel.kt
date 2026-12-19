@@ -1,5 +1,6 @@
 package com.example.yaad.feature.search.ui
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.yaad.core.dispatchers.IoDispatcher
@@ -8,6 +9,7 @@ import com.example.yaad.feature.search.domain.IndexStatus
 import com.example.yaad.feature.search.domain.NoteHit
 import com.example.yaad.feature.search.domain.SearchMode
 import com.example.yaad.feature.search.domain.SearchNotes
+import com.example.yaad.navigation.SearchKey
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Instant
 import javax.inject.Inject
@@ -56,13 +58,18 @@ sealed interface SearchEvent {
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class SearchViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val searchNotes: SearchNotes,
     private val noteRepository: NoteRepository,
     indexStatus: IndexStatus,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
-    private val queryFlow = MutableStateFlow("")
+    private val initialQuery: String = savedStateHandle.get<SearchKey>("key")?.query
+        ?: savedStateHandle.get<String>("query")
+        ?: ""
+
+    private val queryFlow = MutableStateFlow(initialQuery)
     private val modeFlow = MutableStateFlow(SearchMode.BOTH)
 
     fun onEvent(event: SearchEvent) {

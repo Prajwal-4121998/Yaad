@@ -1,13 +1,18 @@
 package com.example.yaad.navigation
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
@@ -15,6 +20,10 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.example.yaad.core.designsystem.components.YaadBottomBar
+import com.example.yaad.core.designsystem.components.YaadTab
+import com.example.yaad.core.designsystem.theme.Dimens
+import com.example.yaad.feature.ask.ui.AskRoute
 import com.example.yaad.feature.meaning.ui.MeaningLabRoute
 import com.example.yaad.feature.notes.ui.NoteDetailRoute
 import com.example.yaad.feature.notes.ui.NotesRoute
@@ -31,113 +40,205 @@ data object NotesKey : NavKey
 data class ReviewKey(val photoUri: String) : NavKey
 
 @Serializable
-data class NoteDetailKey(val noteId: Long) : NavKey
+data class NoteDetailKey(val noteId: Long, val highlight: String = "") : NavKey
 
 @Serializable
 data object MeaningLabKey : NavKey
 
 @Serializable
-data object SearchKey : NavKey
+data class SearchKey(val query: String = "") : NavKey
 
 @Serializable
 data object TestSearchKey : NavKey
+
+@Serializable
+data object AskKey : NavKey
 
 @Composable
 fun AppNavigation() {
     val backStack = rememberNavBackStack(NotesKey)
     var showSnapSheet by rememberSaveable { mutableStateOf(false) }
 
-    Surface(
+    val currentKey = backStack.lastOrNull() ?: NotesKey
+    val isTopLevel = currentKey is NotesKey || currentKey is SearchKey || currentKey is AskKey
+
+    val selectedTab = when (currentKey) {
+        is SearchKey -> YaadTab.SEARCH
+        AskKey -> YaadTab.ASK
+        else -> YaadTab.NOTES
+    }
+
+    Scaffold(
         modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
-    ) {
-        NavDisplay(
-            backStack = backStack,
-            entryDecorators = listOf(
-                rememberSaveableStateHolderNavEntryDecorator(),
-                rememberViewModelStoreNavEntryDecorator()
-            )
-        ) { key ->
-            when (key) {
-                NotesKey -> NavEntry(key) { _ ->
-                    NotesRoute(
-                        onSnapClick = { showSnapSheet = true },
-                        onSearchClick = { backStack.add(SearchKey) },
-                        onNoteClick = { noteId -> backStack.add(NoteDetailKey(noteId)) },
-                        onMeaningLabClick = { backStack.add(MeaningLabKey) }
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            if (isTopLevel) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = Dimens.pageMargin, vertical = Dimens.md),
+                    contentAlignment = Alignment.Center
+                ) {
+                    YaadBottomBar(
+                        selectedTab = selectedTab,
+                        onTabSelected = { tab ->
+                            when (tab) {
+                                YaadTab.NOTES -> {
+                                    if (currentKey !is NotesKey) {
+                                        val notesIndex = backStack.indexOf(NotesKey)
+                                        if (notesIndex != -1) {
+                                            while (backStack.lastIndex > notesIndex) {
+                                                backStack.removeAt(backStack.lastIndex)
+                                            }
+                                        } else {
+                                            backStack.add(NotesKey)
+                                        }
+                                    }
+                                }
+                                YaadTab.SEARCH -> {
+                                    if (currentKey !is SearchKey) {
+                                        val existingIndex = backStack.indexOfFirst { it is SearchKey }
+                                        if (existingIndex != -1) {
+                                            val key = backStack.removeAt(existingIndex)
+                                            backStack.add(key)
+                                        } else {
+                                            backStack.add(SearchKey())
+                                        }
+                                    }
+                                }
+                                YaadTab.ASK -> {
+                                    if (currentKey != AskKey) {
+                                        val existingIndex = backStack.indexOf(AskKey)
+                                        if (existingIndex != -1) {
+                                            val key = backStack.removeAt(existingIndex)
+                                            backStack.add(key)
+                                        } else {
+                                            backStack.add(AskKey)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     )
-                    if (showSnapSheet) {
-                        SnapSheetRoute(
-                            onPhotoReady = { photoUri ->
-                                backStack.add(ReviewKey(photoUri))
-                                showSnapSheet = false
+                }
+            }
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = if (isTopLevel) innerPadding.calculateBottomPadding() else Dimens.xs)
+        ) {
+            NavDisplay(
+                backStack = backStack,
+                entryDecorators = listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    rememberViewModelStoreNavEntryDecorator()
+                )
+            ) { key ->
+                when (key) {
+                    NotesKey -> NavEntry(key) { _ ->
+                        NotesRoute(
+                            onSnapClick = { showSnapSheet = true },
+                            onNoteClick = { noteId -> backStack.add(NoteDetailKey(noteId = noteId)) },
+                            onMeaningLabClick = { backStack.add(MeaningLabKey) },
+                            onTestSearchClick = { backStack.add(TestSearchKey) }
+                        )
+                        if (showSnapSheet) {
+                            SnapSheetRoute(
+                                onPhotoReady = { photoUri ->
+                                    backStack.add(ReviewKey(photoUri))
+                                    showSnapSheet = false
+                                },
+                                onDismiss = {
+                                    showSnapSheet = false
+                                }
+                            )
+                        }
+                    }
+                    AskKey -> NavEntry(key) { _ ->
+                        AskRoute(
+                            onBackClick = {
+                                if (backStack.size > 1) {
+                                    backStack.removeAt(backStack.lastIndex)
+                                }
                             },
-                            onDismiss = {
-                                showSnapSheet = false
+                            onNoteClick = { noteId, quote ->
+                                backStack.add(NoteDetailKey(noteId = noteId, highlight = quote))
+                            },
+                            onSearchClick = { query ->
+                                val existingIndex = backStack.indexOfFirst { it is SearchKey }
+                                if (existingIndex != -1) {
+                                    backStack.removeAt(existingIndex)
+                                }
+                                backStack.add(SearchKey(query = query))
                             }
                         )
                     }
-                }
-                is ReviewKey -> NavEntry(key) { _ ->
-                    ReviewRoute(
-                        photoUri = key.photoUri,
-                        onFinished = { retake ->
-                            if (backStack.size > 1) {
-                                backStack.removeAt(backStack.lastIndex)
+                    is ReviewKey -> NavEntry(key) { _ ->
+                        ReviewRoute(
+                            photoUri = key.photoUri,
+                            onFinished = { retake ->
+                                if (backStack.size > 1) {
+                                    backStack.removeAt(backStack.lastIndex)
+                                }
+                                if (retake) {
+                                    showSnapSheet = true
+                                }
                             }
-                            if (retake) {
-                                showSnapSheet = true
+                        )
+                    }
+                    is NoteDetailKey -> NavEntry(key) { _ ->
+                        NoteDetailRoute(
+                            noteId = key.noteId,
+                            highlight = key.highlight,
+                            onBackClick = {
+                                if (backStack.size > 1) {
+                                    backStack.removeAt(backStack.lastIndex)
+                                }
+                            },
+                            onSimilarNoteClick = { similarNoteId ->
+                                backStack.add(NoteDetailKey(noteId = similarNoteId))
                             }
-                        }
-                    )
-                }
-                is NoteDetailKey -> NavEntry(key) { _ ->
-                    NoteDetailRoute(
-                        noteId = key.noteId,
-                        onBackClick = {
-                            if (backStack.size > 1) {
-                                backStack.removeAt(backStack.lastIndex)
+                        )
+                    }
+                    MeaningLabKey -> NavEntry(key) { _ ->
+                        MeaningLabRoute(
+                            onBackClick = {
+                                if (backStack.size > 1) {
+                                    backStack.removeAt(backStack.lastIndex)
+                                }
                             }
-                        },
-                        onSimilarNoteClick = { similarNoteId ->
-                            backStack.add(NoteDetailKey(similarNoteId))
-                        }
-                    )
-                }
-                MeaningLabKey -> NavEntry(key) { _ ->
-                    MeaningLabRoute(
-                        onBackClick = {
-                            if (backStack.size > 1) {
-                                backStack.removeAt(backStack.lastIndex)
+                        )
+                    }
+                    is SearchKey -> NavEntry(key) { _ ->
+                        SearchRoute(
+                            query = key.query,
+                            onBackClick = {
+                                if (backStack.size > 1) {
+                                    backStack.removeAt(backStack.lastIndex)
+                                }
+                            },
+                            onNoteClick = { noteId ->
+                                backStack.add(NoteDetailKey(noteId = noteId))
+                            },
+                            onTestSearchClick = {
+                                backStack.add(TestSearchKey)
                             }
-                        }
-                    )
-                }
-                SearchKey -> NavEntry(key) { _ ->
-                    SearchRoute(
-                        onBackClick = {
-                            if (backStack.size > 1) {
-                                backStack.removeAt(backStack.lastIndex)
+                        )
+                    }
+                    TestSearchKey -> NavEntry(key) { _ ->
+                        TestSearchRoute(
+                            onBackClick = {
+                                if (backStack.size > 1) {
+                                    backStack.removeAt(backStack.lastIndex)
+                                }
                             }
-                        },
-                        onNoteClick = { noteId ->
-                            backStack.add(NoteDetailKey(noteId))
-                        },
-                        onTestSearchClick = {
-                            backStack.add(TestSearchKey)
-                        }
-                    )
+                        )
+                    }
+                    else -> error("Unknown key: $key")
                 }
-                TestSearchKey -> NavEntry(key) { _ ->
-                    TestSearchRoute(
-                        onBackClick = {
-                            if (backStack.size > 1) {
-                                backStack.removeAt(backStack.lastIndex)
-                            }
-                        }
-                    )
-                }
-                else -> error("Unknown key: $key")
             }
         }
     }

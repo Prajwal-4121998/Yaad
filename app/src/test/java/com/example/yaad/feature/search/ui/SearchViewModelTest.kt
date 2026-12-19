@@ -1,5 +1,6 @@
 package com.example.yaad.feature.search.ui
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.example.yaad.feature.notes.domain.Note
 import com.example.yaad.feature.notes.domain.NoteKind
@@ -50,8 +51,9 @@ class SearchViewModelTest {
         val store = FakeChunkStore()
         val settingsSource = FakeChunkSettingsSource()
         val searchNotes = SearchNotes(embedder, store, repo, settingsSource, mainDispatcherRule.testDispatcher)
+        val savedStateHandle = SavedStateHandle()
 
-        val viewModel = SearchViewModel(searchNotes, repo, indexStatus, mainDispatcherRule.testDispatcher)
+        val viewModel = SearchViewModel(savedStateHandle, searchNotes, repo, indexStatus, mainDispatcherRule.testDispatcher)
 
         viewModel.uiState.test {
             val state = awaitItem()
@@ -69,8 +71,9 @@ class SearchViewModelTest {
         val settingsSource = FakeChunkSettingsSource()
         store.replace(1L, settingsSource.current().key, listOf(NewChunk("text", floatArrayOf(1f))))
         val searchNotes = SearchNotes(embedder, store, repo, settingsSource, mainDispatcherRule.testDispatcher)
+        val savedStateHandle = SavedStateHandle()
 
-        val viewModel = SearchViewModel(searchNotes, repo, indexStatus, mainDispatcherRule.testDispatcher)
+        val viewModel = SearchViewModel(savedStateHandle, searchNotes, repo, indexStatus, mainDispatcherRule.testDispatcher)
 
         viewModel.uiState.test {
             assertEquals(SearchBody.Idle, awaitItem().body)
@@ -93,8 +96,9 @@ class SearchViewModelTest {
         val store = FakeChunkStore()
         val settingsSource = FakeChunkSettingsSource()
         val searchNotes = SearchNotes(embedder, store, repo, settingsSource, mainDispatcherRule.testDispatcher)
+        val savedStateHandle = SavedStateHandle()
 
-        val viewModel = SearchViewModel(searchNotes, repo, indexStatus, mainDispatcherRule.testDispatcher)
+        val viewModel = SearchViewModel(savedStateHandle, searchNotes, repo, indexStatus, mainDispatcherRule.testDispatcher)
 
         viewModel.uiState.test {
             assertEquals(SearchBody.Idle, awaitItem().body)
@@ -115,8 +119,9 @@ class SearchViewModelTest {
         val store = FakeChunkStore()
         val settingsSource = FakeChunkSettingsSource()
         val searchNotes = SearchNotes(embedder, store, repo, settingsSource, mainDispatcherRule.testDispatcher)
+        val savedStateHandle = SavedStateHandle()
 
-        val viewModel = SearchViewModel(searchNotes, repo, indexStatus, mainDispatcherRule.testDispatcher)
+        val viewModel = SearchViewModel(savedStateHandle, searchNotes, repo, indexStatus, mainDispatcherRule.testDispatcher)
 
         viewModel.uiState.test {
             val state1 = awaitItem()

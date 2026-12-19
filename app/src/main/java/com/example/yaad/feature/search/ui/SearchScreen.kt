@@ -64,14 +64,22 @@ import com.example.yaad.feature.search.domain.SearchMode
 import java.time.Instant
 import java.time.ZoneId
 
+import androidx.compose.runtime.LaunchedEffect
+
 @Composable
 fun SearchRoute(
     onBackClick: () -> Unit,
     onNoteClick: (Long) -> Unit,
     onTestSearchClick: () -> Unit,
     modifier: Modifier = Modifier,
+    query: String = "",
     viewModel: SearchViewModel = hiltViewModel()
 ) {
+    LaunchedEffect(query) {
+        if (query.isNotEmpty()) {
+            viewModel.onEvent(SearchEvent.QueryChanged(query))
+        }
+    }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     SearchContent(
         state = uiState,
@@ -98,7 +106,6 @@ fun SearchContent(
             SearchTopBar(
                 query = state.query,
                 onQueryChange = { onEvent(SearchEvent.QueryChanged(it)) },
-                onBackClick = onBackClick,
                 onTestSearchClick = onTestSearchClick
             )
         }
@@ -144,7 +151,6 @@ fun SearchContent(
 private fun SearchTopBar(
     query: String,
     onQueryChange: (String) -> Unit,
-    onBackClick: () -> Unit,
     onTestSearchClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -170,18 +176,6 @@ private fun SearchTopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Dimens.sm)
             ) {
-                IconButton(
-                    onClick = onBackClick,
-                    modifier = Modifier.size(Dimens.minTouchTarget)
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = stringResource(R.string.search_back_to_notes),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(Dimens.iconSizeMd)
-                    )
-                }
-
                 Surface(
                     modifier = Modifier
                         .weight(1f)

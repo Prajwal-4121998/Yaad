@@ -1,6 +1,8 @@
 package com.example.yaad.feature.snap.data
 
-const val MODEL_NAME = "gemini-3.5-flash-lite"
+import com.example.yaad.core.common.GeminiModels
+
+const val MODEL_NAME = GeminiModels.FLASH_LITE
 const val MAX_SIDE = 1536
 const val JPEG_QUALITY = 80
 const val SYSTEM_INSTRUCTION = """You turn a photo into a note.
