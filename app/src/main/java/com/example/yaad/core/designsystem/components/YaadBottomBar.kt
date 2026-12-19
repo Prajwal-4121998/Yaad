@@ -18,9 +18,11 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Assistant
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Assistant
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Search
@@ -45,7 +47,8 @@ import com.example.yaad.core.designsystem.theme.YaadTheme
 enum class YaadTab {
     NOTES,
     SEARCH,
-    ASK
+    ASK,
+    ASSISTANT
 }
 
 @Composable
@@ -99,6 +102,14 @@ fun YaadBottomBar(
                 unselectedIcon = Icons.Outlined.AutoAwesome,
                 modifier = Modifier.weight(1f)
             )
+            YaadTabItem(
+                isSelected = selectedTab == YaadTab.ASSISTANT,
+                onClick = { onTabSelected(YaadTab.ASSISTANT) },
+                label = stringResource(R.string.tab_assistant),
+                selectedIcon = Icons.Filled.Assistant,
+                unselectedIcon = Icons.Outlined.Assistant,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
@@ -127,7 +138,7 @@ private fun YaadTabItem(
     ) {
         Box(
             modifier = Modifier
-                .width(64.dp)
+                .width(56.dp)
                 .height(32.dp)
                 .clip(CircleShape)
                 .background(
@@ -190,6 +201,20 @@ private fun YaadBottomBarAskPreview() {
         Box(modifier = Modifier.padding(16.dp)) {
             YaadBottomBar(
                 selectedTab = YaadTab.ASK,
+                onTabSelected = {}
+            )
+        }
+    }
+}
+
+@Preview(device = "spec:width=390dp,height=915dp", name = "Assistant Light")
+@Preview(device = "spec:width=390dp,height=915dp", uiMode = Configuration.UI_MODE_NIGHT_YES, name = "Assistant Dark")
+@Composable
+private fun YaadBottomBarAssistantPreview() {
+    YaadTheme {
+        Box(modifier = Modifier.padding(16.dp)) {
+            YaadBottomBar(
+                selectedTab = YaadTab.ASSISTANT,
                 onTabSelected = {}
             )
         }

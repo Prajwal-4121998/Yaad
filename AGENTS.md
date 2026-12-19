@@ -174,3 +174,10 @@ Notes:
 - No android.* or SDK types in domain.
 - No org.json anywhere.
 - Never commit seeders or tokens to the release build.
+
+## Day 19 agent rules
+- Allowed arrows: agent → ask (domain only), agent → notes (domain only).
+- kotlinx.serialization JsonElement allowed in domain.
+- Model-facing English allowed in domain.
+- Never log tool args.
+- Search results sent to Gemini are counted.

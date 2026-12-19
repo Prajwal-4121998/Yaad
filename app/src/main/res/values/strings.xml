@@ -182,10 +182,50 @@
     <string name="tab_notes">Notes</string>
     <string name="tab_search">Search</string>
     <string name="tab_ask">Ask</string>
+    <string name="tab_assistant">Assistant</string>
 
     <!-- Notes Overflow Menu & Labs -->
     <string name="notes_more_options">More options</string>
     <string name="notes_labs">Labs</string>
     <string name="notes_meaning_lab">Meaning lab</string>
     <string name="notes_test_search">Test my search</string>
+
+    <!-- Assistant & Tasks -->
+    <string name="assistant_title">Assistant</string>
+    <string name="assistant_tasks">Tasks</string>
+    <string name="assistant_empty_body">Ask about your notes, add tasks, or set a reminder.</string>
+    <string name="assistant_example_1">What bills do I have?</string>
+    <string name="assistant_example_2">Add a task to call the plumber</string>
+    <string name="assistant_example_3">Remind me to pay the rent tomorrow at 9</string>
+    <string name="assistant_placeholder">Message Assistant…</string>
+    <string name="assistant_placeholder_disabled">Reply after choosing…</string>
+    <string name="assistant_send">Send</string>
+    <string name="assistant_working">Working on your request…</string>
+    <string name="assistant_confirm_action">Confirm action</string>
+    <string name="assistant_allow">Allow</string>
+    <string name="assistant_dont_allow">Don\'t allow</string>
+    <string name="assistant_action_search">Search notes for: %1$s</string>
+    <string name="assistant_action_add_task">Add task: %1$s</string>
+    <string name="assistant_action_add_task_due">Add task: %1$s, due %2$s</string>
+    <string name="assistant_action_set_reminder">Remind you: %1$s, at %2$s</string>
+    <string name="assistant_step_searched_notes">Searched notes</string>
+    <string name="assistant_step_added_task">Added a task</string>
+    <string name="assistant_step_task_already_existed">Task already existed</string>
+    <string name="assistant_step_set_reminder">Set a reminder</string>
+    <string name="assistant_step_reminder_already_set">Reminder already set</string>
+    <string name="assistant_step_you_said_no">You said no</string>
+    <string name="assistant_step_blocked">Blocked</string>
+    <string name="assistant_step_failed">Failed</string>
+    <string name="assistant_error_failed">Something went wrong. Try again.</string>
+    <string name="assistant_needs_more_steps">Needs more steps</string>
+    <string name="assistant_notifications_blocked_body">Notifications are turned off. Open settings to allow reminders.</string>
+    <string name="assistant_open_settings">Open settings</string>
+
+    <string name="tasks_title">Tasks</string>
+    <string name="tasks_back">Back to Assistant</string>
+    <string name="tasks_loading">Loading tasks…</string>
+    <string name="tasks_empty_body">No tasks yet. Ask the Assistant to add one.</string>
+    <string name="tasks_overdue">Overdue</string>
+    <string name="tasks_mark_done">Mark %1$s as done</string>
+    <string name="tasks_mark_not_done">Mark %1$s as not done</string>
 </resources>

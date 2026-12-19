@@ -23,6 +23,8 @@ import androidx.navigation3.ui.NavDisplay
 import com.example.yaad.core.designsystem.components.YaadBottomBar
 import com.example.yaad.core.designsystem.components.YaadTab
 import com.example.yaad.core.designsystem.theme.Dimens
+import com.example.yaad.feature.agent.ui.AssistantRoute
+import com.example.yaad.feature.agent.ui.TasksRoute
 import com.example.yaad.feature.ask.ui.AskRoute
 import com.example.yaad.feature.meaning.ui.MeaningLabRoute
 import com.example.yaad.feature.notes.ui.NoteDetailRoute
@@ -54,17 +56,24 @@ data object TestSearchKey : NavKey
 @Serializable
 data object AskKey : NavKey
 
+@Serializable
+data object AssistantKey : NavKey
+
+@Serializable
+data object TasksKey : NavKey
+
 @Composable
 fun AppNavigation() {
     val backStack = rememberNavBackStack(NotesKey)
     var showSnapSheet by rememberSaveable { mutableStateOf(false) }
 
     val currentKey = backStack.lastOrNull() ?: NotesKey
-    val isTopLevel = currentKey is NotesKey || currentKey is SearchKey || currentKey is AskKey
+    val isTopLevel = currentKey is NotesKey || currentKey is SearchKey || currentKey is AskKey || currentKey == AssistantKey
 
     val selectedTab = when (currentKey) {
         is SearchKey -> YaadTab.SEARCH
         AskKey -> YaadTab.ASK
+        AssistantKey -> YaadTab.ASSISTANT
         else -> YaadTab.NOTES
     }
 
@@ -115,6 +124,17 @@ fun AppNavigation() {
                                             backStack.add(key)
                                         } else {
                                             backStack.add(AskKey)
+                                        }
+                                    }
+                                }
+                                YaadTab.ASSISTANT -> {
+                                    if (currentKey != AssistantKey) {
+                                        val existingIndex = backStack.indexOf(AssistantKey)
+                                        if (existingIndex != -1) {
+                                            val key = backStack.removeAt(existingIndex)
+                                            backStack.add(key)
+                                        } else {
+                                            backStack.add(AssistantKey)
                                         }
                                     }
                                 }
@@ -173,6 +193,20 @@ fun AppNavigation() {
                                     backStack.removeAt(existingIndex)
                                 }
                                 backStack.add(SearchKey(query = query))
+                            }
+                        )
+                    }
+                    AssistantKey -> NavEntry(key) { _ ->
+                        AssistantRoute(
+                            onTasksClick = { backStack.add(TasksKey) }
+                        )
+                    }
+                    TasksKey -> NavEntry(key) { _ ->
+                        TasksRoute(
+                            onBackClick = {
+                                if (backStack.size > 1) {
+                                    backStack.removeAt(backStack.lastIndex)
+                                }
                             }
                         )
                     }
