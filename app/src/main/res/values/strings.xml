@@ -228,4 +228,63 @@
     <string name="tasks_overdue">Overdue</string>
     <string name="tasks_mark_done">Mark %1$s as done</string>
     <string name="tasks_mark_not_done">Mark %1$s as not done</string>
+
+    <!-- Goals -->
+    <string name="goals_title">Goals</string>
+    <string name="goals_back">Back to Assistant</string>
+    <string name="goals_idle_helper">Yaad asks before it changes anything.</string>
+    <string name="goals_chip_1">Plan my week from my notes</string>
+    <string name="goals_chip_2">Make sure I don\'t miss any bill this month</string>
+    <string name="goals_input_placeholder">What do you want done?</string>
+    <string name="goals_start">Start</string>
+    <string name="goals_stop">Stop</string>
+    <string name="goals_plan_title">Plan</string>
+    <string name="goals_ask_before_changing">Ask before changing</string>
+    <string name="goals_summary_title">Summary</string>
+    <string name="goals_what_really_changed_title">What really changed</string>
+    <string name="goals_nothing_changed">Nothing was changed</string>
+    <string name="goals_cancelled_title">You stopped this goal</string>
+    <string name="goals_done_so_far_title">Done so far</string>
+    <string name="goals_already_done">Already done</string>
+
+    <string name="goals_reason_denied">Denied by you</string>
+    <string name="goals_reason_blocked">Blocked</string>
+    <string name="goals_reason_failed">Couldn\'t finish this</string>
+
+    <string name="goals_stopped_max_steps_title">Stopped after %1$d steps</string>
+    <string name="goals_stopped_max_steps_body">Reached the step limit before finishing.</string>
+    <string name="goals_stopped_token_limit_title">Reached token limit</string>
+    <string name="goals_stopped_token_limit_body">Reached the token limit before finishing.</string>
+    <string name="goals_stopped_stuck_title">Loop detected</string>
+    <string name="goals_stopped_stuck_body">The assistant got stuck in a loop.</string>
+    <string name="goals_stopped_too_many_changes_title">Too many changes</string>
+    <string name="goals_stopped_too_many_changes_body">Reached the change limit.</string>
+    <string name="goals_stopped_model_unavailable_title">Model unavailable</string>
+    <string name="goals_stopped_model_unavailable_body">The AI model is currently unavailable.</string>
+
+    <string name="goals_action_searching">Searching notes for %1$s</string>
+    <string name="goals_action_searched">Searched notes for %1$s</string>
+    <string name="goals_action_adding_task">Adding a task</string>
+    <string name="goals_action_added_task">Added task: %1$s</string>
+    <string name="goals_action_added_task_due">Added task: %1$s, due %2$s</string>
+    <string name="goals_action_setting_reminder">Setting a reminder</string>
+    <string name="goals_action_set_reminder">Set reminder: %1$s, at %2$s</string>
+    <string name="goals_action_listing_tasks">Checking tasks</string>
+    <string name="goals_action_listed_tasks">Checked tasks</string>
+    <string name="goals_action_planning">Planning</string>
+    <string name="goals_action_planned">Planned</string>
+
+    <string name="goals_change_added_task">Task added: %1$s</string>
+    <string name="goals_change_added_task_due">Task added: %1$s, due %2$s</string>
+    <string name="goals_change_set_reminder">Reminder set: %1$s, at %2$s</string>
+    <string name="goals_steps_tokens_format">%1$s · %2$s</string>
+
+    <plurals name="goals_steps_count">
+        <item quantity="one">%1$d step</item>
+        <item quantity="other">%1$d steps</item>
+    </plurals>
+    <plurals name="goals_tokens_count">
+        <item quantity="one">%1$d token</item>
+        <item quantity="other">%1$d tokens</item>
+    </plurals>
 </resources>

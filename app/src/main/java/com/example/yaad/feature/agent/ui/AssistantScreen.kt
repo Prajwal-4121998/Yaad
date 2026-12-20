@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.AddTask
 import androidx.compose.material.icons.outlined.Assistant
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Button
@@ -85,6 +86,7 @@ import java.time.LocalDate
 @Composable
 fun AssistantRoute(
     onTasksClick: () -> Unit,
+    onGoalsClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AssistantViewModel = hiltViewModel()
 ) {
@@ -132,6 +134,7 @@ fun AssistantRoute(
         canNotify = checkCanNotify(),
         onEvent = viewModel::onEvent,
         onTasksClick = onTasksClick,
+        onGoalsClick = onGoalsClick,
         onOpenSettingsClick = {
             val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
                 putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
@@ -148,13 +151,17 @@ fun AssistantContent(
     canNotify: Boolean,
     onEvent: (AssistantEvent) -> Unit,
     onTasksClick: () -> Unit,
+    onGoalsClick: () -> Unit,
     onOpenSettingsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
         modifier = modifier,
         topBar = {
-            AssistantTopBar(onTasksClick = onTasksClick)
+            AssistantTopBar(
+                onTasksClick = onTasksClick,
+                onGoalsClick = onGoalsClick
+            )
         },
         bottomBar = {
             AssistantBottomInput(
@@ -243,6 +250,7 @@ fun AssistantContent(
 @Composable
 private fun AssistantTopBar(
     onTasksClick: () -> Unit,
+    onGoalsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -271,16 +279,32 @@ private fun AssistantTopBar(
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                IconButton(
-                    onClick = onTasksClick,
-                    modifier = Modifier.size(Dimens.minTouchTarget)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.xs)
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Checklist,
-                        contentDescription = stringResource(R.string.assistant_tasks),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(Dimens.iconSizeMd)
-                    )
+                    IconButton(
+                        onClick = onTasksClick,
+                        modifier = Modifier.size(Dimens.minTouchTarget)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Checklist,
+                            contentDescription = stringResource(R.string.assistant_tasks),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(Dimens.iconSizeMd)
+                        )
+                    }
+                    IconButton(
+                        onClick = onGoalsClick,
+                        modifier = Modifier.size(Dimens.minTouchTarget)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Flag,
+                            contentDescription = stringResource(R.string.goals_title),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(Dimens.iconSizeMd)
+                        )
+                    }
                 }
             }
         }
@@ -821,6 +845,7 @@ private fun AssistantEmptyPreviewLight() {
             canNotify = true,
             onEvent = {},
             onTasksClick = {},
+            onGoalsClick = {},
             onOpenSettingsClick = {}
         )
     }
@@ -835,6 +860,7 @@ private fun AssistantEmptyPreviewDark() {
             canNotify = true,
             onEvent = {},
             onTasksClick = {},
+            onGoalsClick = {},
             onOpenSettingsClick = {}
         )
     }
@@ -852,7 +878,7 @@ private fun AssistantConversationPreviewLight() {
             )
         ),
         AssistantMessage.Assistant(
-            "You have one BESCOM electricity bill for ₹1,480 due on 22 Dec. I also added “Call the plumber” to your tasks.",
+            "You have one bill due on 22 Dec. I also added “Call the plumber” to your tasks.",
             sentCount = 3
         )
     )
@@ -862,6 +888,7 @@ private fun AssistantConversationPreviewLight() {
             canNotify = true,
             onEvent = {},
             onTasksClick = {},
+            onGoalsClick = {},
             onOpenSettingsClick = {}
         )
     }
@@ -879,6 +906,7 @@ private fun AssistantWorkingPreviewLight() {
             canNotify = true,
             onEvent = {},
             onTasksClick = {},
+            onGoalsClick = {},
             onOpenSettingsClick = {}
         )
     }
@@ -905,6 +933,7 @@ private fun AssistantApprovalPreviewLight() {
             canNotify = true,
             onEvent = {},
             onTasksClick = {},
+            onGoalsClick = {},
             onOpenSettingsClick = {}
         )
     }
@@ -923,6 +952,7 @@ private fun AssistantErrorPreviewLight() {
             canNotify = true,
             onEvent = {},
             onTasksClick = {},
+            onGoalsClick = {},
             onOpenSettingsClick = {}
         )
     }

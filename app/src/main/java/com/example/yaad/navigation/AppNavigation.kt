@@ -24,6 +24,7 @@ import com.example.yaad.core.designsystem.components.YaadBottomBar
 import com.example.yaad.core.designsystem.components.YaadTab
 import com.example.yaad.core.designsystem.theme.Dimens
 import com.example.yaad.feature.agent.ui.AssistantRoute
+import com.example.yaad.feature.agent.ui.GoalsRoute
 import com.example.yaad.feature.agent.ui.TasksRoute
 import com.example.yaad.feature.ask.ui.AskRoute
 import com.example.yaad.feature.meaning.ui.MeaningLabRoute
@@ -61,6 +62,9 @@ data object AssistantKey : NavKey
 
 @Serializable
 data object TasksKey : NavKey
+
+@Serializable
+data object GoalsKey : NavKey
 
 @Composable
 fun AppNavigation() {
@@ -198,11 +202,21 @@ fun AppNavigation() {
                     }
                     AssistantKey -> NavEntry(key) { _ ->
                         AssistantRoute(
-                            onTasksClick = { backStack.add(TasksKey) }
+                            onTasksClick = { backStack.add(TasksKey) },
+                            onGoalsClick = { backStack.add(GoalsKey) }
                         )
                     }
                     TasksKey -> NavEntry(key) { _ ->
                         TasksRoute(
+                            onBackClick = {
+                                if (backStack.size > 1) {
+                                    backStack.removeAt(backStack.lastIndex)
+                                }
+                            }
+                        )
+                    }
+                    GoalsKey -> NavEntry(key) { _ ->
+                        GoalsRoute(
                             onBackClick = {
                                 if (backStack.size > 1) {
                                     backStack.removeAt(backStack.lastIndex)
