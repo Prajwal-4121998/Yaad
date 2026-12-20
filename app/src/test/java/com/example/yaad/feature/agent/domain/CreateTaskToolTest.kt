@@ -16,6 +16,7 @@ class CreateTaskToolTest {
     ) : TaskStore {
         override suspend fun addIfNew(title: String, due: LocalDate?): Boolean = addResult
         override fun all(): Flow<List<TaskItem>> = flowOf(emptyList())
+        override suspend fun openTasks(): List<TaskItem> = emptyList()
         override suspend fun setDone(id: Long, done: Boolean) {}
     }
 

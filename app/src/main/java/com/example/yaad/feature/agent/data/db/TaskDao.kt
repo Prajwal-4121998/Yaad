@@ -11,6 +11,9 @@ interface TaskDao {
     @Query("SELECT * FROM tasks ORDER BY CASE WHEN due IS NULL THEN 1 ELSE 0 END, due ASC")
     fun observeAll(): Flow<List<TaskEntity>>
 
+    @Query("SELECT * FROM tasks WHERE done = 0 ORDER BY CASE WHEN due IS NULL THEN 1 ELSE 0 END, due ASC")
+    suspend fun getOpenTasks(): List<TaskEntity>
+
     @Query("UPDATE tasks SET done = :done WHERE id = :id")
     suspend fun setDone(id: Long, done: Boolean)
 

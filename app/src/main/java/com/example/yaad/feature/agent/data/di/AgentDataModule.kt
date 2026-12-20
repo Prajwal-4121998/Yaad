@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.example.yaad.core.dispatchers.IoDispatcher
+import com.example.yaad.feature.agent.data.DefaultAgentFactory
 import com.example.yaad.feature.agent.data.GeminiAgentAssistant
 import com.example.yaad.feature.agent.data.NoteFinderAdapter
 import com.example.yaad.feature.agent.data.RoomTaskStore
@@ -11,8 +12,11 @@ import com.example.yaad.feature.agent.data.WorkManagerReminderScheduler
 import com.example.yaad.feature.agent.data.db.TaskDao
 import com.example.yaad.feature.agent.data.db.TasksDb
 import com.example.yaad.feature.agent.domain.AgentAssistant
+import com.example.yaad.feature.agent.domain.AgentFactory
 import com.example.yaad.feature.agent.domain.AgentTool
 import com.example.yaad.feature.agent.domain.CreateTaskTool
+import com.example.yaad.feature.agent.domain.ListTasksTool
+import com.example.yaad.feature.agent.domain.MakePlanTool
 import com.example.yaad.feature.agent.domain.NoteFinder
 import com.example.yaad.feature.agent.domain.ReminderScheduler
 import com.example.yaad.feature.agent.domain.SearchNotesTool
@@ -43,6 +47,10 @@ abstract class AgentDataModule {
     @Binds
     @Singleton
     abstract fun bindNoteFinder(impl: NoteFinderAdapter): NoteFinder
+
+    @Binds
+    @Singleton
+    abstract fun bindAgentFactory(impl: DefaultAgentFactory): AgentFactory
 
     companion object {
         @Provides
@@ -79,11 +87,21 @@ abstract class AgentDataModule {
 
         @Provides
         @Singleton
+        fun provideListTasksTool(taskStore: TaskStore): ListTasksTool = ListTasksTool(taskStore)
+
+        @Provides
+        @Singleton
+        fun provideMakePlanTool(): MakePlanTool = MakePlanTool()
+
+        @Provides
+        @Singleton
         fun provideAgentTools(
             createTaskTool: CreateTaskTool,
             searchNotesTool: SearchNotesTool,
-            setReminderTool: SetReminderTool
-        ): List<AgentTool> = listOf(createTaskTool, searchNotesTool, setReminderTool)
+            setReminderTool: SetReminderTool,
+            listTasksTool: ListTasksTool,
+            makePlanTool: MakePlanTool
+        ): List<AgentTool> = listOf(createTaskTool, searchNotesTool, setReminderTool, listTasksTool, makePlanTool)
 
         @Provides
         @Singleton

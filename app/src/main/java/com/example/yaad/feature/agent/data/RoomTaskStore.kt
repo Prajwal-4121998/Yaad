@@ -31,6 +31,17 @@ class RoomTaskStore @Inject constructor(
         }
     }
 
+    override suspend fun openTasks(): List<TaskItem> {
+        return taskDao.getOpenTasks().map { entity ->
+            TaskItem(
+                id = entity.id,
+                title = entity.title,
+                due = entity.due?.let { LocalDate.parse(it) },
+                done = entity.done
+            )
+        }
+    }
+
     override suspend fun setDone(id: Long, done: Boolean) {
         taskDao.setDone(id, done)
     }

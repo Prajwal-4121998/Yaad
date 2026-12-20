@@ -11,6 +11,16 @@ class ToolRunner(
 ) {
     private val toolsMap = tools.associateBy { it.spec.name }
 
+    fun getAction(call: ToolCall): ToolAction {
+        val tool = toolsMap[call.name] ?: throw ToolError("Unknown tool: ${call.name}")
+        return tool.action(call.args)
+    }
+
+    fun changesThings(name: String): Boolean {
+        val tool = toolsMap[name] ?: return false
+        return tool.spec.changesThings
+    }
+
     suspend fun run(call: ToolCall): RunResult {
         val tool = toolsMap[call.name]
         if (tool == null) {
@@ -20,7 +30,9 @@ class ToolRunner(
             return RunResult(
                 json = json,
                 step = ToolStep(ToolStepKind.Unknown, ToolOutcome.Failed),
-                sentCount = 0
+                sentCount = 0,
+                id = call.id,
+                name = call.name
             )
         }
 
@@ -28,6 +40,8 @@ class ToolRunner(
             is SearchNotesTool -> ToolStepKind.SearchNotes
             is CreateTaskTool -> ToolStepKind.CreateTask
             is SetReminderTool -> ToolStepKind.SetReminder
+            is ListTasksTool -> ToolStepKind.ListTasks
+            is MakePlanTool -> ToolStepKind.MakePlan
             else -> ToolStepKind.Unknown
         }
 
@@ -42,7 +56,9 @@ class ToolRunner(
             return RunResult(
                 json = json,
                 step = ToolStep(stepKind, ToolOutcome.Failed),
-                sentCount = 0
+                sentCount = 0,
+                id = call.id,
+                name = call.name
             )
         } catch (e: Exception) {
             val json = buildJsonObject {
@@ -51,7 +67,9 @@ class ToolRunner(
             return RunResult(
                 json = json,
                 step = ToolStep(stepKind, ToolOutcome.Failed),
-                sentCount = 0
+                sentCount = 0,
+                id = call.id,
+                name = call.name
             )
         }
 
@@ -65,7 +83,9 @@ class ToolRunner(
                     return RunResult(
                         json = json,
                         step = ToolStep(stepKind, ToolOutcome.Denied),
-                        sentCount = 0
+                        sentCount = 0,
+                        id = call.id,
+                        name = call.name
                     )
                 }
                 ApprovalAnswer.NoNotifications -> {
@@ -75,7 +95,9 @@ class ToolRunner(
                     return RunResult(
                         json = json,
                         step = ToolStep(stepKind, ToolOutcome.Blocked),
-                        sentCount = 0
+                        sentCount = 0,
+                        id = call.id,
+                        name = call.name
                     )
                 }
                 ApprovalAnswer.Allow -> {
@@ -89,7 +111,9 @@ class ToolRunner(
             RunResult(
                 json = result.json,
                 step = ToolStep(stepKind, result.outcome),
-                sentCount = result.sentCount
+                sentCount = result.sentCount,
+                id = call.id,
+                name = call.name
             )
         } catch (e: CancellationException) {
             throw e
@@ -100,7 +124,9 @@ class ToolRunner(
             RunResult(
                 json = json,
                 step = ToolStep(stepKind, ToolOutcome.Failed),
-                sentCount = 0
+                sentCount = 0,
+                id = call.id,
+                name = call.name
             )
         } catch (e: Exception) {
             val json = buildJsonObject {
@@ -109,7 +135,9 @@ class ToolRunner(
             RunResult(
                 json = json,
                 step = ToolStep(stepKind, ToolOutcome.Failed),
-                sentCount = 0
+                sentCount = 0,
+                id = call.id,
+                name = call.name
             )
         }
     }

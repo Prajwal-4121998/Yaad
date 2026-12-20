@@ -23,6 +23,7 @@ data class TaskItem(
 interface TaskStore {
     suspend fun addIfNew(title: String, due: LocalDate?): Boolean
     fun all(): Flow<List<TaskItem>>
+    suspend fun openTasks(): List<TaskItem>
     suspend fun setDone(id: Long, done: Boolean)
 }
 
@@ -33,4 +34,23 @@ enum class ScheduleResult {
 
 interface ReminderScheduler {
     suspend fun schedule(at: ZonedDateTime, message: String): ScheduleResult
+}
+
+sealed interface AgentMessage {
+    data class Goal(val text: String) : AgentMessage
+    data class ToolResults(val results: List<ToolResult>) : AgentMessage
+}
+
+data class Turn(
+    val text: String?,
+    val calls: List<ToolCall>,
+    val tokens: Int
+)
+
+fun interface Brain {
+    suspend fun send(message: AgentMessage): Turn
+}
+
+fun interface AgentFactory {
+    fun create(gate: ApprovalGate): Agent
 }

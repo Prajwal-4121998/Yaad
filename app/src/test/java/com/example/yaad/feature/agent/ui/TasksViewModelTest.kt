@@ -29,6 +29,10 @@ class FakeTaskStore : TaskStore {
 
     override fun all(): Flow<List<TaskItem>> = _items
 
+    override suspend fun openTasks(): List<TaskItem> {
+        return _items.value.filter { !it.done }
+    }
+
     override suspend fun setDone(id: Long, done: Boolean) {
         _items.value = _items.value.map { item ->
             if (item.id == id) item.copy(done = done) else item

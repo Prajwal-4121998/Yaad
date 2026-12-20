@@ -33,6 +33,12 @@ fun ToolStep.toIcon(): ImageVector = when (kind) {
         ToolOutcome.Blocked -> Icons.Outlined.Block
         ToolOutcome.Failed -> Icons.Outlined.ErrorOutline
     }
+    ToolStepKind.ListTasks, ToolStepKind.MakePlan -> when (outcome) {
+        ToolOutcome.Done, ToolOutcome.AlreadyDone -> Icons.Outlined.CheckCircle
+        ToolOutcome.Denied -> Icons.Outlined.Cancel
+        ToolOutcome.Blocked -> Icons.Outlined.Block
+        ToolOutcome.Failed -> Icons.Outlined.ErrorOutline
+    }
     ToolStepKind.Unknown -> Icons.Outlined.ErrorOutline
 }
 
@@ -50,6 +56,8 @@ fun ToolStep.toTextRes(): Int = when (outcome) {
         ToolStepKind.SearchNotes -> R.string.assistant_step_searched_notes
         ToolStepKind.CreateTask -> R.string.assistant_step_added_task
         ToolStepKind.SetReminder -> R.string.assistant_step_set_reminder
+        ToolStepKind.ListTasks -> R.string.assistant_step_searched_notes
+        ToolStepKind.MakePlan -> R.string.assistant_step_searched_notes
         ToolStepKind.Unknown -> R.string.assistant_step_failed
     }
 }
@@ -66,4 +74,6 @@ fun ToolAction.toFormattedDescription(): String = when (this) {
         }
     }
     is ToolAction.SetReminder -> stringResource(R.string.assistant_action_set_reminder, message, whenText)
+    ToolAction.ListTasks -> "List tasks"
+    is ToolAction.ShowPlan -> "Plan: ${items.joinToString(", ")}"
 }

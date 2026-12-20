@@ -30,6 +30,8 @@ sealed interface ToolAction {
     data class Search(val query: String) : ToolAction
     data class AddTask(val title: String, val due: LocalDate?) : ToolAction
     data class SetReminder(val message: String, val whenText: String) : ToolAction
+    data class ShowPlan(val items: List<String>) : ToolAction
+    data object ListTasks : ToolAction
 }
 
 enum class ApprovalAnswer {
@@ -50,6 +52,8 @@ enum class ToolStepKind {
     SearchNotes,
     CreateTask,
     SetReminder,
+    ListTasks,
+    MakePlan,
     Unknown
 }
 
@@ -61,13 +65,17 @@ data class ToolStep(
 data class ToolResult(
     val json: JsonObject,
     val outcome: ToolOutcome = ToolOutcome.Done,
-    val sentCount: Int = 0
+    val sentCount: Int = 0,
+    val id: String? = null,
+    val name: String? = null
 )
 
 data class RunResult(
     val json: JsonObject,
     val step: ToolStep,
-    val sentCount: Int
+    val sentCount: Int,
+    val id: String? = null,
+    val name: String? = null
 )
 
 class ToolError(message: String) : Exception(message)
