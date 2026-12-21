@@ -15,10 +15,18 @@ import com.example.yaad.feature.agent.domain.SearchNotesTool
 import com.example.yaad.feature.agent.domain.SetReminderTool
 import com.example.yaad.feature.agent.domain.TaskStore
 import com.example.yaad.feature.agent.domain.ToolRunner
+import com.example.yaad.feature.talk.domain.VoiceRules
 import kotlinx.coroutines.CoroutineDispatcher
 import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
+
+fun rulesFor(style: AgentStyle): String {
+    return when (style) {
+        AgentStyle.Text -> AgentRules.TEXT
+        AgentStyle.Voice -> AgentRules.TEXT + "\n\n" + VoiceRules.TEXT
+    }
+}
 
 @Singleton
 class DefaultAgentFactory @Inject constructor(
@@ -30,7 +38,6 @@ class DefaultAgentFactory @Inject constructor(
 ) : AgentFactory {
 
     override fun create(gate: ApprovalGate, style: AgentStyle): Agent {
-        // style accepted and ignored for now per requirements
         val tools = listOf(
             MakePlanTool(),
             SearchNotesTool(noteFinder),
@@ -45,7 +52,7 @@ class DefaultAgentFactory @Inject constructor(
             ioDispatcher = ioDispatcher,
             clock = clock,
             tools = tools,
-            extraRules = AgentRules.TEXT
+            extraRules = rulesFor(style)
         )
         return Agent(brain = brain, runner = runner)
     }
