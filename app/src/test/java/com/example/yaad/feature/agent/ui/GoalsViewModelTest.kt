@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.example.yaad.feature.agent.domain.Agent
 import com.example.yaad.feature.agent.domain.AgentFactory
 import com.example.yaad.feature.agent.domain.AgentMessage
+import com.example.yaad.feature.agent.domain.AgentStyle
 import com.example.yaad.feature.agent.domain.ApprovalGate
 import com.example.yaad.feature.agent.domain.Brain
 import com.example.yaad.feature.agent.domain.Step
@@ -30,7 +31,7 @@ class FakeAgentFactory(
     private val agentFactory: (ApprovalGate) -> Agent
 ) : AgentFactory {
     var createCount = 0
-    override fun create(gate: ApprovalGate): Agent {
+    override fun create(gate: ApprovalGate, style: AgentStyle): Agent {
         createCount++
         return agentFactory(gate)
     }

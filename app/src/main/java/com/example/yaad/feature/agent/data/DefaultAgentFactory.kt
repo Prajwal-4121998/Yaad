@@ -4,6 +4,7 @@ import com.example.yaad.core.dispatchers.IoDispatcher
 import com.example.yaad.feature.agent.domain.Agent
 import com.example.yaad.feature.agent.domain.AgentFactory
 import com.example.yaad.feature.agent.domain.AgentRules
+import com.example.yaad.feature.agent.domain.AgentStyle
 import com.example.yaad.feature.agent.domain.ApprovalGate
 import com.example.yaad.feature.agent.domain.CreateTaskTool
 import com.example.yaad.feature.agent.domain.ListTasksTool
@@ -28,7 +29,8 @@ class DefaultAgentFactory @Inject constructor(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher
 ) : AgentFactory {
 
-    override fun create(gate: ApprovalGate): Agent {
+    override fun create(gate: ApprovalGate, style: AgentStyle): Agent {
+        // style accepted and ignored for now per requirements
         val tools = listOf(
             MakePlanTool(),
             SearchNotesTool(noteFinder),

@@ -51,6 +51,6 @@ fun interface Brain {
     suspend fun send(message: AgentMessage): Turn
 }
 
-fun interface AgentFactory {
-    fun create(gate: ApprovalGate): Agent
+interface AgentFactory {
+    fun create(gate: ApprovalGate, style: AgentStyle = AgentStyle.Text): Agent
 }
