@@ -289,6 +289,32 @@
     </plurals>
 
     <!-- Talk -->
+    <string name="tab_talk">Talk</string>
+    <string name="talk_title">Talk</string>
+    <string name="talk_ready_title">Tap to talk to your notes</string>
+    <string name="talk_ready_subtitle">Voice is turned into text by your phone.</string>
+    <string name="talk_ready_mic_label">Start talking</string>
+
+    <string name="talk_consent_title">Use voice with Yaad?</string>
+    <string name="talk_consent_body">Your phone turns your speech into text. It may send your voice to Google to do that. Your question and matching notes are sent to Gemini to answer.</string>
+    <string name="talk_consent_cancel">Cancel</string>
+    <string name="talk_consent_continue">Continue</string>
+
+    <string name="talk_listening_title">Listening…</string>
+
+    <string name="talk_you_said">You said</string>
+
+    <string name="talk_speaking_answer">Speaking answer</string>
+    <string name="talk_answer">Answer</string>
+    <string name="talk_stop_speaking">Stop speaking</string>
+    <string name="talk_speech_unavailable_notice">Voice is not available. The answer is shown here.</string>
+    <string name="talk_again">Talk again</string>
+
+    <string name="talk_stopped_by_you">Stopped by you.</string>
+
+    <string name="talk_problem_nothing_heard">Nothing heard. Check your microphone and try again.</string>
+    <string name="talk_problem_speech_not_available">Voice input is not available on this phone.</string>
+
     <plurals name="talk_changes">
         <item quantity="zero">I changed nothing.</item>
         <item quantity="one">I changed one thing.</item>

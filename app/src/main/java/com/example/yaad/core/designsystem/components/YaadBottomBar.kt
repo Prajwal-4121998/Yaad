@@ -21,10 +21,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assistant
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Assistant
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,7 +50,8 @@ enum class YaadTab {
     NOTES,
     SEARCH,
     ASK,
-    ASSISTANT
+    ASSISTANT,
+    TALK
 }
 
 @Composable
@@ -108,6 +111,14 @@ fun YaadBottomBar(
                 label = stringResource(R.string.tab_assistant),
                 selectedIcon = Icons.Filled.Assistant,
                 unselectedIcon = Icons.Outlined.Assistant,
+                modifier = Modifier.weight(1f)
+            )
+            YaadTabItem(
+                isSelected = selectedTab == YaadTab.TALK,
+                onClick = { onTabSelected(YaadTab.TALK) },
+                label = stringResource(R.string.tab_talk),
+                selectedIcon = Icons.Filled.Mic,
+                unselectedIcon = Icons.Outlined.Mic,
                 modifier = Modifier.weight(1f)
             )
         }

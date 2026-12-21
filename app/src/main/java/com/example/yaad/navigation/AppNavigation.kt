@@ -34,6 +34,7 @@ import com.example.yaad.feature.search.ui.SearchRoute
 import com.example.yaad.feature.search.ui.TestSearchRoute
 import com.example.yaad.feature.snap.ui.ReviewRoute
 import com.example.yaad.feature.snap.ui.SnapSheetRoute
+import com.example.yaad.feature.talk.ui.TalkRoute
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -66,18 +67,22 @@ data object TasksKey : NavKey
 @Serializable
 data object GoalsKey : NavKey
 
+@Serializable
+data object TalkKey : NavKey
+
 @Composable
 fun AppNavigation() {
     val backStack = rememberNavBackStack(NotesKey)
     var showSnapSheet by rememberSaveable { mutableStateOf(false) }
 
     val currentKey = backStack.lastOrNull() ?: NotesKey
-    val isTopLevel = currentKey is NotesKey || currentKey is SearchKey || currentKey is AskKey || currentKey == AssistantKey
+    val isTopLevel = currentKey is NotesKey || currentKey is SearchKey || currentKey is AskKey || currentKey == AssistantKey || currentKey == TalkKey
 
     val selectedTab = when (currentKey) {
         is SearchKey -> YaadTab.SEARCH
         AskKey -> YaadTab.ASK
         AssistantKey -> YaadTab.ASSISTANT
+        TalkKey -> YaadTab.TALK
         else -> YaadTab.NOTES
     }
 
@@ -139,6 +144,17 @@ fun AppNavigation() {
                                             backStack.add(key)
                                         } else {
                                             backStack.add(AssistantKey)
+                                        }
+                                    }
+                                }
+                                YaadTab.TALK -> {
+                                    if (currentKey != TalkKey) {
+                                        val existingIndex = backStack.indexOf(TalkKey)
+                                        if (existingIndex != -1) {
+                                            val key = backStack.removeAt(existingIndex)
+                                            backStack.add(key)
+                                        } else {
+                                            backStack.add(TalkKey)
                                         }
                                     }
                                 }
@@ -284,6 +300,9 @@ fun AppNavigation() {
                                 }
                             }
                         )
+                    }
+                    TalkKey -> NavEntry(key) { _ ->
+                        TalkRoute()
                     }
                     else -> error("Unknown key: $key")
                 }
