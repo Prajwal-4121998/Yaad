@@ -287,4 +287,16 @@
         <item quantity="one">%1$d token</item>
         <item quantity="other">%1$d tokens</item>
     </plurals>
+
+    <!-- Talk -->
+    <plurals name="talk_changes">
+        <item quantity="zero">I changed nothing.</item>
+        <item quantity="one">I changed one thing.</item>
+        <item quantity="other">I changed %d things.</item>
+    </plurals>
+    <string name="talk_stop_max_steps">I stopped because I reached the step limit.</string>
+    <string name="talk_stop_token_limit">I stopped because the token limit was reached.</string>
+    <string name="talk_stop_stuck">I stopped because I got stuck.</string>
+    <string name="talk_stop_too_many_changes">I stopped because there were too many changes.</string>
+    <string name="talk_stop_model_unavailable">I stopped because the model was unavailable.</string>
 </resources>
