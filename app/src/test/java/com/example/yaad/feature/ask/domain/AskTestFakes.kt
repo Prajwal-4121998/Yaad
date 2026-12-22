@@ -20,7 +20,7 @@ class FakeTextEmbedder(var result: EmbedResult = EmbedResult.Ready(floatArrayOf(
 class FakeChunkStore(var chunks: List<StoredChunk> = emptyList()) : ChunkStore {
     override suspend fun indexedNoteIds(indexKey: String): Set<Long> = chunks.map { it.noteId }.toSet()
     override suspend fun all(indexKey: String): List<StoredChunk> = chunks
-    override suspend fun counts(): Map<String, Int> = mapOf("key" to chunks.size)
+    override suspend fun counts(indexKey: String): Int = chunks.size
     override suspend fun replace(noteId: Long, indexKey: String, chunks: List<NewChunk>) {}
     override suspend fun deleteOtherIndexes(indexKey: String) {}
     override suspend fun deleteNotesNotIn(ids: List<Long>) {}

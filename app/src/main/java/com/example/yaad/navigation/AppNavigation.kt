@@ -1,6 +1,8 @@
 package com.example.yaad.navigation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -95,7 +97,8 @@ fun AppNavigation() {
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
-                        .padding(horizontal = Dimens.pageMargin, vertical = Dimens.md),
+                        .padding(horizontal = Dimens.pageMargin)
+                        .padding(top = Dimens.md, bottom = Dimens.xs),
                     contentAlignment = Alignment.Center
                 ) {
                     YaadBottomBar(
@@ -165,10 +168,12 @@ fun AppNavigation() {
             }
         }
     ) { innerPadding ->
+        val bottomPadding = if (isTopLevel) innerPadding.calculateBottomPadding() else Dimens.xs
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = if (isTopLevel) innerPadding.calculateBottomPadding() else Dimens.xs)
+                .padding(bottom = bottomPadding)
+                .consumeWindowInsets(PaddingValues(bottom = bottomPadding))
         ) {
             NavDisplay(
                 backStack = backStack,

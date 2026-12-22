@@ -43,4 +43,7 @@ interface ChunkDao {
 
     @Query("SELECT indexKey, COUNT(*) as count FROM chunks GROUP BY indexKey")
     suspend fun getCountsRaw(): List<ChunkIndexCount>
+
+    @Query("SELECT COUNT(*) FROM chunks WHERE indexKey = :indexKey")
+    suspend fun getCountForIndex(indexKey: String): Int
 }

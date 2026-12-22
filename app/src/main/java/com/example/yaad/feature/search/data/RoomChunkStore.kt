@@ -16,6 +16,9 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
+fun indexKeyFor(modelFileName: String, settingsKey: String): String =
+    "$modelFileName|$settingsKey"
+
 @Singleton
 class RoomChunkStore @Inject constructor(
     private val chunkDao: ChunkDao,
@@ -24,7 +27,7 @@ class RoomChunkStore @Inject constructor(
 ) : ChunkStore, ChunkReader, ChunkWriter {
 
     private fun prefixedKey(rawKey: String): String =
-        "${modelFileProvider.fileName}|$rawKey"
+        indexKeyFor(modelFileProvider.fileName, rawKey)
 
     override suspend fun replace(noteId: Long, indexKey: String, chunks: List<NewChunk>): Unit =
         withContext(dispatcher) {
@@ -70,7 +73,8 @@ class RoomChunkStore @Inject constructor(
         }
     }
 
-    override suspend fun counts(): Map<String, Int> = withContext(dispatcher) {
-        chunkDao.getCountsRaw().associate { it.indexKey to it.count }
+    override suspend fun counts(indexKey: String): Int = withContext(dispatcher) {
+        val key = prefixedKey(indexKey)
+        chunkDao.getCountForIndex(key)
     }
 }

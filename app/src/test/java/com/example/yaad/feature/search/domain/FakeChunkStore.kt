@@ -36,7 +36,7 @@ class FakeChunkStore : ChunkStore {
         return result
     }
 
-    override suspend fun counts(): Map<String, Int> {
-        return store.mapValues { (_, map) -> map.values.sumOf { it.size } }
+    override suspend fun counts(indexKey: String): Int {
+        return store[indexKey]?.values?.sumOf { it.size } ?: 0
     }
 }

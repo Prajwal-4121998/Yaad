@@ -98,16 +98,29 @@ class TestSearchViewModel @Inject constructor(
                 throw e
             } catch (_: Exception) {}
 
-            try {
-                val counts = chunkReader.counts()
-                val settingsKey = chunkSettingsSource.current().key
-                val chunks = counts[settingsKey] ?: 0
-                val notesIds = chunkReader.indexedNoteIds(settingsKey)
-                indexStatsFlow.value = IndexStats(notesCount = notesIds.size, chunksCount = chunks)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {}
+            loadStats()
         }
+
+        viewModelScope.launch {
+            var wasIndexing = false
+            indexStatus.isIndexing.collect { isIndexing ->
+                if (wasIndexing && !isIndexing) {
+                    loadStats()
+                }
+                wasIndexing = isIndexing
+            }
+        }
+    }
+
+    private suspend fun loadStats() {
+        try {
+            val settingsKey = chunkSettingsSource.current().key
+            val chunks = chunkReader.counts(settingsKey)
+            val notesIds = chunkReader.indexedNoteIds(settingsKey)
+            indexStatsFlow.value = IndexStats(notesCount = notesIds.size, chunksCount = chunks)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {}
     }
 
     fun onEvent(event: TestSearchEvent) {
@@ -145,6 +158,9 @@ class TestSearchViewModel @Inject constructor(
                 val size = selectedChunkSizeFlow.value
                 chunkSettingsSource.update(ChunkSettings(maxChars = size, overlap = 100))
                 indexRequester.requestIndex()
+                viewModelScope.launch(ioDispatcher) {
+                    loadStats()
+                }
             }
             is TestSearchEvent.Run -> {
                 val probes = probesFlow.value

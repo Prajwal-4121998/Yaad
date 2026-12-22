@@ -3,7 +3,7 @@ package com.example.yaad.feature.search.domain
 interface ChunkReader {
     suspend fun indexedNoteIds(indexKey: String): Set<Long>
     suspend fun all(indexKey: String): List<StoredChunk>
-    suspend fun counts(): Map<String, Int>
+    suspend fun counts(indexKey: String): Int
 }
 
 interface ChunkWriter {
