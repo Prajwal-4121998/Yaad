@@ -6,15 +6,5 @@
             android:name="com.example.yaad.debug.SeedNotesReceiver"
             android:exported="true"
             tools:ignore="ExportedReceiver" />
-
-        <activity
-            android:name="com.example.yaad.feature.exam.ui.ExamActivity"
-            android:exported="true"
-            android:label="Yaad Exam">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
     </application>
 </manifest>

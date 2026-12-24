@@ -76,6 +76,7 @@ fun NotesRoute(
     onNoteClick: (Long) -> Unit = {},
     onMeaningLabClick: () -> Unit = {},
     onTestSearchClick: () -> Unit = {},
+    onOpenExam: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: NotesViewModel = hiltViewModel()
 ) {
@@ -86,6 +87,7 @@ fun NotesRoute(
         onNoteClick = onNoteClick,
         onMeaningLabClick = onMeaningLabClick,
         onTestSearchClick = onTestSearchClick,
+        onOpenExam = onOpenExam,
         modifier = modifier
     )
 }
@@ -98,6 +100,7 @@ fun NotesContent(
     onNoteClick: (Long) -> Unit = {},
     onMeaningLabClick: () -> Unit = {},
     onTestSearchClick: () -> Unit = {},
+    onOpenExam: () -> Unit = {},
     initialMenuExpanded: Boolean = false,
     modifier: Modifier = Modifier
 ) {
@@ -185,6 +188,13 @@ fun NotesContent(
                                 onClick = {
                                     menuExpanded = false
                                     onTestSearchClick()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.notes_ask_exam)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onOpenExam()
                                 }
                             )
                         }

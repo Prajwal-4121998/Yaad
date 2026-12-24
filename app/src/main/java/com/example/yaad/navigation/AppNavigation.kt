@@ -29,6 +29,7 @@ import com.example.yaad.feature.agent.ui.AssistantRoute
 import com.example.yaad.feature.agent.ui.GoalsRoute
 import com.example.yaad.feature.agent.ui.TasksRoute
 import com.example.yaad.feature.ask.ui.AskRoute
+import com.example.yaad.feature.exam.ui.ExamRoute
 import com.example.yaad.feature.meaning.ui.MeaningLabRoute
 import com.example.yaad.feature.notes.ui.NoteDetailRoute
 import com.example.yaad.feature.notes.ui.NotesRoute
@@ -56,6 +57,9 @@ data class SearchKey(val query: String = "") : NavKey
 
 @Serializable
 data object TestSearchKey : NavKey
+
+@Serializable
+data object ExamKey : NavKey
 
 @Serializable
 data object AskKey : NavKey
@@ -188,7 +192,8 @@ fun AppNavigation() {
                             onSnapClick = { showSnapSheet = true },
                             onNoteClick = { noteId -> backStack.add(NoteDetailKey(noteId = noteId)) },
                             onMeaningLabClick = { backStack.add(MeaningLabKey) },
-                            onTestSearchClick = { backStack.add(TestSearchKey) }
+                            onTestSearchClick = { backStack.add(TestSearchKey) },
+                            onOpenExam = { backStack.add(ExamKey) }
                         )
                         if (showSnapSheet) {
                             SnapSheetRoute(
@@ -201,6 +206,15 @@ fun AppNavigation() {
                                 }
                             )
                         }
+                    }
+                    ExamKey -> NavEntry(key) { _ ->
+                        ExamRoute(
+                            onBackClick = {
+                                if (backStack.size > 1) {
+                                    backStack.removeAt(backStack.lastIndex)
+                                }
+                            }
+                        )
                     }
                     AskKey -> NavEntry(key) { _ ->
                         AskRoute(

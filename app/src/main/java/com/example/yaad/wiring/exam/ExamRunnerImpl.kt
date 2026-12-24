@@ -1,4 +1,4 @@
-package com.example.yaad.feature.exam.data
+package com.example.yaad.wiring.exam
 
 import android.content.Context
 import androidx.room3.Room

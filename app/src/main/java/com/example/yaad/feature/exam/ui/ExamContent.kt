@@ -47,7 +47,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,8 +68,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.yaad.R
 import com.example.yaad.core.designsystem.theme.Dimens
 import com.example.yaad.core.designsystem.theme.Shapes
@@ -82,21 +79,6 @@ import com.example.yaad.feature.exam.domain.Kind
 import com.example.yaad.feature.exam.domain.ReportCard
 import com.example.yaad.feature.exam.domain.RunRecord
 import com.example.yaad.feature.exam.domain.Verdict
-
-@Composable
-fun ExamRoute(
-    onBackClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: ExamViewModel = hiltViewModel()
-) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    ExamContent(
-        state = uiState,
-        onEvent = viewModel::onEvent,
-        onBackClick = onBackClick,
-        modifier = modifier
-    )
-}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
