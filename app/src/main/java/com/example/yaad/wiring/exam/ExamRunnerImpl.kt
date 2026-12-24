@@ -25,12 +25,14 @@ import com.example.yaad.feature.search.data.db.IndexDb
 import com.example.yaad.feature.search.domain.NoteIndexer
 import com.example.yaad.feature.search.domain.SearchNotes
 import dagger.hilt.android.qualifiers.ApplicationContext
+import android.util.Log
 import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlin.time.TimeSource
 
 @Singleton
 class ExamRunnerImpl @Inject constructor(
@@ -80,14 +82,20 @@ class ExamRunnerImpl @Inject constructor(
             }
 
             var indexingFailed = false
+            val indexMark = TimeSource.Monotonic.markNow()
+            Log.d("YaadExam", "stage=index_start")
             try {
                 val indexResult = indexer.catchUp()
+                val indexElapsed = indexMark.elapsedNow().inWholeMilliseconds
+                Log.d("YaadExam", "stage=index_end, elapsedMs=$indexElapsed, modelMissing=${indexResult.modelMissing}, failed=${indexResult.failed}")
                 if (indexResult.modelMissing || indexResult.failed > 0) {
                     indexingFailed = true
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
+                val indexElapsed = indexMark.elapsedNow().inWholeMilliseconds
+                Log.e("YaadExam", "stage=index_end, elapsedMs=$indexElapsed, exception=${e::class.java.simpleName}")
                 indexingFailed = true
             }
 
@@ -95,8 +103,12 @@ class ExamRunnerImpl @Inject constructor(
                 if (indexingFailed) {
                     ExamReply.Failed
                 } else {
+                    val askMark = TimeSource.Monotonic.markNow()
+                    Log.d("YaadExam", "stage=ask_start")
                     try {
                         val result = asker.ask(question, onStage = {})
+                        val askElapsed = askMark.elapsedNow().inWholeMilliseconds
+                        Log.d("YaadExam", "stage=ask_end, elapsedMs=$askElapsed")
                         when (val answer = result.answer) {
                             is NotesAnswer.Grounded -> ExamReply.Grounded(
                                 text = answer.text,
@@ -110,6 +122,8 @@ class ExamRunnerImpl @Inject constructor(
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Throwable) {
+                        val askElapsed = askMark.elapsedNow().inWholeMilliseconds
+                        Log.e("YaadExam", "stage=ask_end, elapsedMs=$askElapsed, exception=${e::class.java.simpleName}")
                         ExamReply.Failed
                     }
                 }
