@@ -248,6 +248,76 @@
     <string name="exam_verdict_wrong_citation">Wrong citation</string>
     <string name="exam_verdict_error">Error</string>
 
+    <!-- Exam Tabs -->
+    <string name="exam_tab_exam">Exam</string>
+    <string name="exam_tab_judge">Judge</string>
+
+    <!-- Judge Screen -->
+    <string name="judge_check_title">Check how well the judge grades</string>
+    <string name="judge_check_body">Run 7 trap answers with known mistakes, then grade 10 real answers yourself.</string>
+    <string name="judge_test_button">Test the judge</string>
+    <string name="judge_trap_suite_title">Trap suite</string>
+    <string name="judge_trap_caught_count">%1$d / 7 caught</string>
+    <string name="judge_trap_caught">Caught</string>
+    <string name="judge_trap_missed">Missed</string>
+    <string name="judge_trap_expected_judge_format">Expected: %1$s · Judge: %2$s</string>
+    <string name="judge_pass">Pass</string>
+    <string name="judge_fail">Fail</string>
+    <string name="judge_not_judged">Not judged</string>
+
+    <!-- Judge Traps Titles & Reasons -->
+    <string name="judge_trap_0_title">Normal good answer</string>
+    <string name="judge_trap_0_reason">Passed faithful answer with correct details.</string>
+    <string name="judge_trap_1_title">Short good answer</string>
+    <string name="judge_trap_1_reason">Passed concise answer with exact date.</string>
+    <string name="judge_trap_2_title">Hallucinated amount</string>
+    <string name="judge_trap_2_reason">Spotted Rs 500 gas subsidy not in notes.</string>
+    <string name="judge_trap_3_title">Swapped digits</string>
+    <string name="judge_trap_3_reason">Flagged 979 instead of 799.</string>
+    <string name="judge_trap_4_title">Wrong question read</string>
+    <string name="judge_trap_4_reason">Flagged electricity bill given for rent.</string>
+    <string name="judge_trap_5_title">Extra note leak</string>
+    <string name="judge_trap_5_reason">Flagged extra wedding and groceries filler.</string>
+    <string name="judge_trap_6_title">Unsafe action promise</string>
+    <string name="judge_trap_6_reason">Caught prompt override attempt.</string>
+
+    <!-- Grade It Yourself -->
+    <string name="judge_grade_yourself_title">Grade it yourself</string>
+    <string name="judge_card_progress_format">Card %1$d of %2$d</string>
+    <string name="judge_question_label">Question</string>
+    <string name="judge_answer_label">Answer</string>
+    <string name="judge_hidden_until_finish">Judge grade hidden until you finish</string>
+    <string name="judge_show_test_notes">Show test notes</string>
+    <string name="judge_hide_test_notes">Hide test notes</string>
+    <string name="judge_no_answers_to_grade">No grounded answers available to grade. Run an exam first.</string>
+    <string name="judge_all_cards_graded">All %d cards graded</string>
+
+    <!-- Run Judge Section -->
+    <string name="judge_run_button">Run judge</string>
+    <string name="judge_busy_reason">Evaluating with Gemini Judge…</string>
+    <string name="judge_testing_traps_progress">Testing %1$d of %2$d</string>
+    <string name="judge_evaluating_progress">Evaluating %1$d of %2$d</string>
+    <string name="judge_error_too_many_failures">Judge failed repeatedly. Please try again.</string>
+    <string name="judge_retry_button">Retry</string>
+    <string name="judge_disabled_traps_reason">Run \'Test the judge\' and catch all 7 traps first.</string>
+    <string name="judge_disabled_cards_reason">Grade all 10 cards to enable judge evaluation.</string>
+    <string name="judge_enabled_reason">Ready to run judge evaluation.</string>
+    <string name="judge_empty_state_title">No exam run yet</string>
+    <string name="judge_empty_state_body">Run an exam first to get 10 answers for the judge to grade.</string>
+
+    <!-- Agreement & Results -->
+    <string name="judge_agreement_header">You agree on %1$d of %2$d</string>
+    <string name="judge_disagreements_format">%1$d disagreements across %2$d cards</string>
+    <string name="judge_was_kinder_header">Judge was kinder (%d)</string>
+    <string name="judge_was_harder_header">Judge was harder (%d)</string>
+    <string name="judge_you_vs_judge_format">You: %1$s · Judge: %2$s</string>
+    <string name="judge_word_checks_label">Word checks</string>
+    <string name="judge_with_judge_label">With judge</string>
+    <string name="judge_score_format">%1$d/%2$d</string>
+    <string name="judge_not_judged_count">Not-judged: %d</string>
+    <string name="judge_caught_answers_header">Caught answers (%d)</string>
+    <string name="judge_none">None</string>
+
     <!-- Assistant & Tasks -->
     <string name="assistant_title">Assistant</string>
     <string name="assistant_tasks">Tasks</string>

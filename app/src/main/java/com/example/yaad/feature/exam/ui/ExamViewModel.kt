@@ -5,9 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.yaad.core.dispatchers.IoDispatcher
 import com.example.yaad.feature.exam.domain.ExamCases
 import com.example.yaad.feature.exam.domain.ExamHistory
+import com.example.yaad.feature.exam.domain.ExamResultsHolder
 import com.example.yaad.feature.exam.domain.ExamRunner
 import com.example.yaad.feature.exam.domain.RunRecord
-import com.example.yaad.feature.exam.domain.Verdict
+import com.example.yaad.feature.exam.domain.GradeVerdict
 import com.example.yaad.feature.exam.domain.buildReportCard
 import com.example.yaad.feature.exam.domain.regressions
 import com.example.yaad.feature.exam.domain.takeExam
@@ -27,6 +28,7 @@ import kotlin.time.TimeSource
 class ExamViewModel @Inject constructor(
     private val examRunner: ExamRunner,
     private val examHistory: ExamHistory,
+    private val examResultsHolder: ExamResultsHolder,
     private val clock: Clock,
     private val timeSource: TimeSource,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher
@@ -95,6 +97,7 @@ class ExamViewModel @Inject constructor(
                         }
                     )
                 }
+                examResultsHolder.setResults(results)
 
                 val report = buildReportCard(effectiveLabel, results)
                 val currentHistory = examHistory.load()
@@ -106,7 +109,7 @@ class ExamViewModel @Inject constructor(
                     score = report.score,
                     total = report.total,
                     errors = report.errors,
-                    passedIds = results.filter { it.verdict == Verdict.PASS }.map { it.case.id },
+                    passedIds = results.filter { it.verdict == GradeVerdict.PASS }.map { it.case.id },
                     settings = examRunner.settings
                 )
 

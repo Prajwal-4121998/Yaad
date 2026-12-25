@@ -142,7 +142,7 @@ Notes:
 - Unit tests: .\gradlew.bat :app:testDebugUnitTest
 - One feature: .\gradlew.bat :app:testDebugUnitTest --tests "com.example.yaad.feature.ask.domain.*"
 - Count tests: Get-ChildItem app\build\test-results\testDebugUnitTest\*.xml | ForEach-Object { ([xml](Get-Content $_)).testsuite } | Select-Object name,tests,failures,errors
-- Seed sample notes (debug): adb -s <device id> shell am broadcast -n com.example.yaad/com.example.yaad.debug.SeedNotesReceiver
+- Seed sample notes (debug): adb -s <device id> shell am broadcast -n com.example.yaad/com.example.yaad.debug.SeedNotesReceiver --include-stopped-packages (Note: required on fresh installs because new apps start in a stopped state)
 - "Broadcast completed: result=0" does not prove the receiver ran. Read logcat (tags YaadSeed, YaadIndex). Use adb -s <id> when more than one device is running.
 - Before a test run, if Gradle says a busy daemon could not be reused, run .\gradlew.bat --stop first.
 

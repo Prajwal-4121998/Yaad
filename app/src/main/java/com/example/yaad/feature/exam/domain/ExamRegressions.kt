@@ -5,8 +5,8 @@ fun regressions(history: List<RunRecord>, results: List<ExamResult>): List<ExamR
     val passedIdsSet = baseline.passedIds.toSet()
 
     return results.filter { result ->
-        result.verdict != Verdict.PASS &&
-        result.verdict != Verdict.ERROR &&
+        result.verdict != GradeVerdict.PASS &&
+        result.verdict != GradeVerdict.ERROR &&
         result.case.id in passedIdsSet
     }
 }

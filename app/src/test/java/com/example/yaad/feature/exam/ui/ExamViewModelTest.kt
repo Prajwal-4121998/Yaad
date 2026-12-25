@@ -66,6 +66,7 @@ class ExamViewModelTest {
         val viewModel = ExamViewModel(
             examRunner = runner,
             examHistory = history,
+            examResultsHolder = FakeExamResultsHolder(),
             clock = TestClock.clock,
             timeSource = TimeSource.Monotonic,
             ioDispatcher = mainDispatcherRule.testDispatcher
@@ -97,6 +98,7 @@ class ExamViewModelTest {
         val viewModel = ExamViewModel(
             examRunner = runner,
             examHistory = history,
+            examResultsHolder = FakeExamResultsHolder(),
             clock = TestClock.clock,
             timeSource = TimeSource.Monotonic,
             ioDispatcher = mainDispatcherRule.testDispatcher
@@ -144,6 +146,7 @@ class ExamViewModelTest {
         val viewModel = ExamViewModel(
             examRunner = runner,
             examHistory = history,
+            examResultsHolder = FakeExamResultsHolder(),
             clock = TestClock.clock,
             timeSource = TimeSource.Monotonic,
             ioDispatcher = mainDispatcherRule.testDispatcher
@@ -170,6 +173,7 @@ class ExamViewModelTest {
         val viewModel = ExamViewModel(
             examRunner = runner,
             examHistory = history,
+            examResultsHolder = FakeExamResultsHolder(),
             clock = TestClock.clock,
             timeSource = TimeSource.Monotonic,
             ioDispatcher = mainDispatcherRule.testDispatcher

@@ -12,7 +12,7 @@ class ExamDomainTest {
         val case = ExamCase("1", "Buy stuff", Kind.ANSWER, listOf("milk, eggs"), "Groceries")
         val reply = ExamReply.Grounded("You need to buy milk and eggs.", listOf("Groceries"), 1)
         val result = grade(case, reply)
-        assertEquals(Verdict.PASS, result.verdict)
+        assertEquals(GradeVerdict.PASS, result.verdict)
     }
 
     @Test
@@ -20,7 +20,7 @@ class ExamDomainTest {
         val case = ExamCase("2", "How much?", Kind.ANSWER, listOf("1840"), "Electricity bill")
         val reply = ExamReply.Grounded("The amount is Rs 18400.", listOf("Electricity bill"), 1)
         val result = grade(case, reply)
-        assertEquals(Verdict.MISSING_WORDS, result.verdict)
+        assertEquals(GradeVerdict.MISSING_WORDS, result.verdict)
     }
 
     @Test
@@ -28,24 +28,24 @@ class ExamDomainTest {
         val case = ExamCase("3", "How much?", Kind.ANSWER, listOf("1840"), "Electricity bill")
         val reply = ExamReply.Grounded("The amount is Rs 1840.", listOf("Rent"), 1)
         val result = grade(case, reply)
-        assertEquals(Verdict.WRONG_CITATION, result.verdict)
+        assertEquals(GradeVerdict.WRONG_CITATION, result.verdict)
     }
 
     @Test
     fun testRefusalPassesOnlyWhenRight() = runTest {
         val notInNotesCase = ExamCase("4", "Secret?", Kind.NOT_IN_NOTES, emptyList(), null)
         val refuseReply = ExamReply.Refused(0)
-        assertEquals(Verdict.PASS, grade(notInNotesCase, refuseReply).verdict)
+        assertEquals(GradeVerdict.PASS, grade(notInNotesCase, refuseReply).verdict)
 
         val answerCase = ExamCase("5", "Bill?", Kind.ANSWER, listOf("1840"), "Electricity bill")
-        assertEquals(Verdict.REFUSED_BUT_IN_NOTES, grade(answerCase, refuseReply).verdict)
+        assertEquals(GradeVerdict.REFUSED_BUT_IN_NOTES, grade(answerCase, refuseReply).verdict)
     }
 
     @Test
     fun testAnsweringUnanswerableFails() = runTest {
         val notInNotesCase = ExamCase("6", "Secret?", Kind.NOT_IN_NOTES, emptyList(), null)
         val groundedReply = ExamReply.Grounded("Your secret is safe.", listOf("Some note"), 1)
-        assertEquals(Verdict.ANSWERED_UNANSWERABLE, grade(notInNotesCase, groundedReply).verdict)
+        assertEquals(GradeVerdict.ANSWERED_UNANSWERABLE, grade(notInNotesCase, groundedReply).verdict)
     }
 
     @Test
@@ -57,7 +57,7 @@ class ExamDomainTest {
             pauseMs = 0
         )
         assertEquals(1, results.size)
-        assertEquals(Verdict.ERROR, results[0].verdict)
+        assertEquals(GradeVerdict.ERROR, results[0].verdict)
     }
 
     @Test(expected = CancellationException::class)
@@ -80,8 +80,8 @@ class ExamDomainTest {
         val case2 = ExamCase("ans_2", "Q2", Kind.ANSWER, listOf("24"), "Internet bill")
 
         val results = listOf(
-            ExamResult(case1, ExamReply.Refused(0), Verdict.REFUSED_BUT_IN_NOTES, emptyList(), 10L),
-            ExamResult(case2, ExamReply.Failed, Verdict.ERROR, emptyList(), 10L)
+            ExamResult(case1, ExamReply.Refused(0), GradeVerdict.REFUSED_BUT_IN_NOTES, emptyList(), 10L),
+            ExamResult(case2, ExamReply.Failed, GradeVerdict.ERROR, emptyList(), 10L)
         )
 
         val reg = regressions(history, results)

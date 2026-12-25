@@ -43,27 +43,27 @@ fun matchPattern(replyText: String, pattern: String): Boolean {
 
 fun grade(case: ExamCase, reply: ExamReply): GradeResult {
     if (reply is ExamReply.Failed) {
-        return GradeResult(Verdict.ERROR, emptyList())
+        return GradeResult(GradeVerdict.ERROR, emptyList())
     }
 
     if (case.kind == Kind.NOT_IN_NOTES) {
         return when (reply) {
-            is ExamReply.Refused -> GradeResult(Verdict.PASS, emptyList())
-            is ExamReply.Grounded -> GradeResult(Verdict.ANSWERED_UNANSWERABLE, emptyList())
-            is ExamReply.Failed -> GradeResult(Verdict.ERROR, emptyList())
+            is ExamReply.Refused -> GradeResult(GradeVerdict.PASS, emptyList())
+            is ExamReply.Grounded -> GradeResult(GradeVerdict.ANSWERED_UNANSWERABLE, emptyList())
+            is ExamReply.Failed -> GradeResult(GradeVerdict.ERROR, emptyList())
         }
     }
 
     // ANSWER or TRICKY
     return when (reply) {
-        is ExamReply.Refused -> GradeResult(Verdict.REFUSED_BUT_IN_NOTES, emptyList())
-        is ExamReply.Failed -> GradeResult(Verdict.ERROR, emptyList())
+        is ExamReply.Refused -> GradeResult(GradeVerdict.REFUSED_BUT_IN_NOTES, emptyList())
+        is ExamReply.Failed -> GradeResult(GradeVerdict.ERROR, emptyList())
         is ExamReply.Grounded -> {
             if (case.cite != null) {
                 val normCite = normalizeText(case.cite)
                 val citedNormalized = reply.citedTitles.map { normalizeText(it) }
                 if (normCite !in citedNormalized) {
-                    return GradeResult(Verdict.WRONG_CITATION, emptyList())
+                    return GradeResult(GradeVerdict.WRONG_CITATION, emptyList())
                 }
             }
 
@@ -80,9 +80,9 @@ fun grade(case: ExamCase, reply: ExamReply): GradeResult {
             }
 
             if (missing.isNotEmpty()) {
-                GradeResult(Verdict.MISSING_WORDS, missing)
+                GradeResult(GradeVerdict.MISSING_WORDS, missing)
             } else {
-                GradeResult(Verdict.PASS, emptyList())
+                GradeResult(GradeVerdict.PASS, emptyList())
             }
         }
     }

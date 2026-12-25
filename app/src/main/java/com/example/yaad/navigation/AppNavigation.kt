@@ -16,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
@@ -208,7 +209,10 @@ fun AppNavigation() {
                         }
                     }
                     ExamKey -> NavEntry(key) { _ ->
+                        val context = LocalContext.current
+                        val isDebug = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
                         ExamRoute(
+                            isDebug = isDebug,
                             onBackClick = {
                                 if (backStack.size > 1) {
                                     backStack.removeAt(backStack.lastIndex)

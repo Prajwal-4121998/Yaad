@@ -5,7 +5,7 @@ import androidx.compose.ui.res.stringResource
 import com.example.yaad.R
 import com.example.yaad.feature.exam.domain.ExamResult
 import com.example.yaad.feature.exam.domain.Kind
-import com.example.yaad.feature.exam.domain.Verdict
+import com.example.yaad.feature.exam.domain.GradeVerdict
 
 @Composable
 fun Kind.toDisplayString(): String {
@@ -17,21 +17,21 @@ fun Kind.toDisplayString(): String {
 }
 
 @Composable
-fun Verdict.toDisplayString(): String {
+fun GradeVerdict.toDisplayString(): String {
     return when (this) {
-        Verdict.PASS -> stringResource(R.string.exam_verdict_pass)
-        Verdict.REFUSED_BUT_IN_NOTES -> stringResource(R.string.exam_verdict_refused_but_in_notes)
-        Verdict.ANSWERED_UNANSWERABLE -> stringResource(R.string.exam_verdict_answered_unanswerable)
-        Verdict.MISSING_WORDS -> stringResource(R.string.exam_verdict_missing_words)
-        Verdict.WRONG_CITATION -> stringResource(R.string.exam_verdict_wrong_citation)
-        Verdict.ERROR -> stringResource(R.string.exam_verdict_error)
+        GradeVerdict.PASS -> stringResource(R.string.exam_verdict_pass)
+        GradeVerdict.REFUSED_BUT_IN_NOTES -> stringResource(R.string.exam_verdict_refused_but_in_notes)
+        GradeVerdict.ANSWERED_UNANSWERABLE -> stringResource(R.string.exam_verdict_answered_unanswerable)
+        GradeVerdict.MISSING_WORDS -> stringResource(R.string.exam_verdict_missing_words)
+        GradeVerdict.WRONG_CITATION -> stringResource(R.string.exam_verdict_wrong_citation)
+        GradeVerdict.ERROR -> stringResource(R.string.exam_verdict_error)
     }
 }
 
 @Composable
 fun ExamResult.toSummaryString(): String {
     return when (verdict) {
-        Verdict.MISSING_WORDS -> {
+        GradeVerdict.MISSING_WORDS -> {
             if (case.cite != null) {
                 stringResource(R.string.exam_missed_note_prefix, case.cite)
             } else if (missingWords.isNotEmpty()) {

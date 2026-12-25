@@ -48,15 +48,15 @@ suspend fun takeExam(
 
 fun buildReportCard(label: String, results: List<ExamResult>): ReportCard {
     val total = results.size
-    val passed = results.count { it.verdict == Verdict.PASS }
-    val errors = results.count { it.verdict == Verdict.ERROR }
-    val failed = results.count { it.verdict != Verdict.PASS }
+    val passed = results.count { it.verdict == GradeVerdict.PASS }
+    val errors = results.count { it.verdict == GradeVerdict.ERROR }
+    val failed = results.count { it.verdict != GradeVerdict.PASS }
 
     val passedPerKind = mutableMapOf<Kind, Pair<Int, Int>>()
     for (kind in Kind.entries) {
         val kindResults = results.filter { it.case.kind == kind }
         val kindTotal = kindResults.size
-        val kindPassed = kindResults.count { it.verdict == Verdict.PASS }
+        val kindPassed = kindResults.count { it.verdict == GradeVerdict.PASS }
         passedPerKind[kind] = Pair(kindPassed, kindTotal)
     }
 

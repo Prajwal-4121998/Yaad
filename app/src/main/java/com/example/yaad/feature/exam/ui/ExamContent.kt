@@ -77,8 +77,17 @@ import com.example.yaad.feature.exam.domain.ExamReply
 import com.example.yaad.feature.exam.domain.ExamResult
 import com.example.yaad.feature.exam.domain.Kind
 import com.example.yaad.feature.exam.domain.ReportCard
+import androidx.compose.material.icons.outlined.Gavel
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import com.example.yaad.feature.exam.domain.RunRecord
-import com.example.yaad.feature.exam.domain.Verdict
+import com.example.yaad.feature.exam.domain.GradeVerdict
+
+enum class ExamTab {
+    EXAM,
+    JUDGE
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -86,81 +95,154 @@ fun ExamContent(
     state: ExamUiState,
     onEvent: (ExamEvent) -> Unit,
     onBackClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    judgeState: JudgeUiState = JudgeUiState(),
+    onJudgeEvent: (JudgeEvent) -> Unit = {},
+    selectedTab: ExamTab = ExamTab.EXAM,
+    onTabSelected: (ExamTab) -> Unit = {},
+    isDebug: Boolean = true
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 0.dp,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(
-                        width = Dimens.borderWidth,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-                    )
-            ) {
-                Row(
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 0.dp,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .statusBarsPadding()
-                        .height(Dimens.topBarMinHeight)
-                        .padding(horizontal = Dimens.pageMargin),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                        .border(
+                            width = Dimens.borderWidth,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                        )
                 ) {
                     Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .statusBarsPadding()
+                            .height(Dimens.topBarMinHeight)
+                            .padding(horizontal = Dimens.pageMargin),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Dimens.sm)
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        IconButton(
-                            onClick = onBackClick,
-                            modifier = Modifier.size(Dimens.minTouchTarget)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Dimens.sm)
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                                contentDescription = stringResource(R.string.exam_back_content_description),
-                                tint = MaterialTheme.colorScheme.onSurface
+                            IconButton(
+                                onClick = onBackClick,
+                                modifier = Modifier.size(Dimens.minTouchTarget)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                    contentDescription = stringResource(R.string.exam_back_content_description),
+                                    tint = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.exam_title),
+                                style = MaterialTheme.typography.headlineLarge,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
-                        Text(
-                            text = stringResource(R.string.exam_title),
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        if (isDebug) {
+                            Box(
+                                modifier = Modifier
+                                    .background(
+                                        MaterialTheme.colorScheme.surfaceContainer,
+                                        CircleShape
+                                    )
+                                    .padding(
+                                        horizontal = Dimens.badgeHorizontalPadding,
+                                        vertical = Dimens.badgeVerticalPadding
+                                    )
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.exam_debug_tag),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
-                    Box(
-                        modifier = Modifier
-                            .background(
-                                MaterialTheme.colorScheme.surfaceContainer,
-                                CircleShape
+                }
+
+                if (isDebug) {
+                    TabRow(
+                        selectedTabIndex = selectedTab.ordinal,
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        divider = {
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                thickness = Dimens.borderWidth
                             )
-                            .padding(
-                                horizontal = Dimens.badgeHorizontalPadding,
-                                vertical = Dimens.badgeVerticalPadding
-                            )
+                        },
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = stringResource(R.string.exam_debug_tag),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Tab(
+                            selected = selectedTab == ExamTab.EXAM,
+                            onClick = { onTabSelected(ExamTab.EXAM) },
+                            modifier = Modifier.defaultMinSize(minHeight = Dimens.minTouchTarget),
+                            selectedContentColor = MaterialTheme.colorScheme.primary,
+                            unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(Dimens.sm),
+                                modifier = Modifier.padding(vertical = Dimens.md)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Assignment,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(Dimens.iconSizeTiny)
+                                )
+                                Text(
+                                    text = stringResource(R.string.exam_tab_exam),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                        }
+                        Tab(
+                            selected = selectedTab == ExamTab.JUDGE,
+                            onClick = { onTabSelected(ExamTab.JUDGE) },
+                            modifier = Modifier.defaultMinSize(minHeight = Dimens.minTouchTarget),
+                            selectedContentColor = MaterialTheme.colorScheme.primary,
+                            unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(Dimens.sm),
+                                modifier = Modifier.padding(vertical = Dimens.md)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Gavel,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(Dimens.iconSizeTiny)
+                                )
+                                Text(
+                                    text = stringResource(R.string.exam_tab_judge),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(innerPadding)
-                .padding(horizontal = Dimens.pageMargin, vertical = Dimens.xl),
-            verticalArrangement = Arrangement.spacedBy(Dimens.section),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        when (selectedTab) {
+            ExamTab.EXAM -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(innerPadding)
+                        .padding(horizontal = Dimens.pageMargin, vertical = Dimens.xl),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.section),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
             Column(
                 modifier = Modifier.widthIn(max = Dimens.contentMaxWidth),
                 verticalArrangement = Arrangement.spacedBy(Dimens.section)
@@ -590,7 +672,7 @@ fun ExamContent(
                                 }
 
                                 // Failed questions section
-                                val failedResults = state.results.filter { it.verdict != Verdict.PASS }
+                                val failedResults = state.results.filter { it.verdict != GradeVerdict.PASS }
                                 if (failedResults.isNotEmpty()) {
                                     Column(
                                         verticalArrangement = Arrangement.spacedBy(Dimens.sm)
@@ -806,6 +888,17 @@ fun ExamContent(
             }
         }
     }
+    ExamTab.JUDGE -> {
+        JudgeContent(
+            state = judgeState,
+            onEvent = onJudgeEvent,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        )
+    }
+}
+}
 }
 
 @Composable
@@ -986,7 +1079,7 @@ private fun ExamPreviewReportWithFailures() {
     val sampleResult = ExamResult(
         case = sampleCase,
         reply = ExamReply.Grounded("I couldn't find that in your notes.", emptyList(), 2),
-        verdict = Verdict.MISSING_WORDS,
+        verdict = GradeVerdict.MISSING_WORDS,
         missingWords = listOf("password"),
         durationMs = 1200
     )
@@ -1035,7 +1128,7 @@ private fun ExamPreviewExpandedRow() {
             listOf("BESCOM bill — Consumer no. 441209…", "Sprint plan — Auth & API tasks…"),
             2
         ),
-        verdict = Verdict.MISSING_WORDS,
+        verdict = GradeVerdict.MISSING_WORDS,
         missingWords = listOf("password"),
         durationMs = 1200
     )
