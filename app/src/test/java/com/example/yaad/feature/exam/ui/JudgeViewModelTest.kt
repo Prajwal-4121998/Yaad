@@ -450,8 +450,8 @@ class JudgeViewModelTest {
 
             assertTrue(state.runJudgeDone)
             assertEquals(18, state.wordCheckScore) // 10 grounded pass + 5 refusal pass + 3 grounded pass
-            assertEquals(13, state.withJudgeScore) // 8 grounded pass judge + 5 refusal pass
-            assertEquals(4, state.notJudgedCount)  // 1 timed out (Q9) + 3 grounded beyond top 10 (Q20..Q22)
+            assertEquals(16, state.withJudgeScore) // 8 grounded pass judge + 5 refusal pass + 3 grounded pass
+            assertEquals(1, state.notJudgedCount)  // 1 timed out (Q9)
 
             val agreement = state.agreementResult
             assertNotNull(agreement)
@@ -460,6 +460,131 @@ class JudgeViewModelTest {
             assertEquals(1, agreement.judgeHarsher)// 1 judge harsher (user pass, judge fail for Q8)
             assertEquals(0, agreement.judgeKinder)
             assertEquals(1, agreement.notJudged)  // 1 not judged among answered cards (Q9)
+        }
+    }
+
+    @Test
+    fun testTwentyFiveResultsWithRefusalsAllPassAndOneFailure() = runTest {
+        val results = mutableListOf<ExamResult>()
+        for (i in 0..17) {
+            results.add(
+                ExamResult(
+                    case = ExamCase("$i", "Q$i", Kind.ANSWER, listOf("A$i"), "Note$i"),
+                    reply = ExamReply.Grounded("A$i", listOf("Note$i"), 1),
+                    verdict = GradeVerdict.PASS,
+                    missingWords = emptyList(),
+                    durationMs = 10L
+                )
+            )
+        }
+        for (i in 18..23) {
+            results.add(
+                ExamResult(
+                    case = ExamCase("$i", "Q$i", Kind.NOT_IN_NOTES, emptyList(), null),
+                    reply = ExamReply.Refused(sentCount = 0),
+                    verdict = GradeVerdict.PASS,
+                    missingWords = emptyList(),
+                    durationMs = 10L
+                )
+            )
+        }
+        results.add(
+            ExamResult(
+                case = ExamCase("24", "Q24", Kind.NOT_IN_NOTES, emptyList(), null),
+                reply = ExamReply.Refused(sentCount = 0),
+                verdict = GradeVerdict.REFUSED_BUT_IN_NOTES,
+                missingWords = listOf("refusal"),
+                durationMs = 10L
+            )
+        )
+
+        val passingJudge = object : Judge {
+            override suspend fun judge(question: String, answer: String): Verdict? {
+                val trap = ExamTraps.traps.find { it.question == question && it.answer == answer }
+                if (trap != null) {
+                    return Verdict(
+                        reason = if (trap.shouldPass) "Valid" else "Invalid",
+                        faithful = trap.shouldPass,
+                        answersIt = true,
+                        clear = true
+                    )
+                }
+                return Verdict("Faithful", faithful = true, answersIt = true, clear = true)
+            }
+        }
+
+        val holder = FakeExamResultsHolder(results)
+        val viewModel = JudgeViewModel(passingJudge, holder, mainDispatcherRule.testDispatcher)
+
+        viewModel.uiState.test {
+            awaitItem()
+            viewModel.onEvent(JudgeEvent.TestJudge)
+            var state = awaitItem()
+            while (state.isBusy) {
+                state = awaitItem()
+            }
+            assertTrue(state.allTrapsCaught)
+
+            for (i in 0..9) {
+                viewModel.onEvent(JudgeEvent.Grade(i, true))
+                awaitItem()
+            }
+
+            viewModel.onEvent(JudgeEvent.RunJudge)
+            state = awaitItem()
+            while (state.isBusy) {
+                state = awaitItem()
+            }
+
+            assertTrue(state.runJudgeDone)
+            assertEquals(24, state.wordCheckScore)
+            assertEquals(24, state.withJudgeScore)
+            assertEquals(0, state.notJudgedCount)
+        }
+
+        val oneFailureJudge = object : Judge {
+            override suspend fun judge(question: String, answer: String): Verdict? {
+                val trap = ExamTraps.traps.find { it.question == question && it.answer == answer }
+                if (trap != null) {
+                    return Verdict(
+                        reason = if (trap.shouldPass) "Valid" else "Invalid",
+                        faithful = trap.shouldPass,
+                        answersIt = true,
+                        clear = true
+                    )
+                }
+                if (question == "Q0") return null // 1 real failure
+                return Verdict("Faithful", faithful = true, answersIt = true, clear = true)
+            }
+        }
+
+        val holderOneFail = FakeExamResultsHolder(results)
+        val viewModelOneFail = JudgeViewModel(oneFailureJudge, holderOneFail, mainDispatcherRule.testDispatcher)
+
+        viewModelOneFail.uiState.test {
+            awaitItem()
+            viewModelOneFail.onEvent(JudgeEvent.TestJudge)
+            var state = awaitItem()
+            while (state.isBusy) {
+                state = awaitItem()
+            }
+            assertTrue(state.allTrapsCaught)
+
+            for (i in 0..9) {
+                viewModelOneFail.onEvent(JudgeEvent.Grade(i, true))
+                awaitItem()
+            }
+
+            viewModelOneFail.onEvent(JudgeEvent.RunJudge)
+            state = awaitItem()
+            while (state.isBusy) {
+                state = awaitItem()
+            }
+
+            assertTrue(state.runJudgeDone)
+            assertEquals(24, state.wordCheckScore)
+            assertEquals(23, state.withJudgeScore)
+            assertEquals(1, state.notJudgedCount)
         }
     }
 }

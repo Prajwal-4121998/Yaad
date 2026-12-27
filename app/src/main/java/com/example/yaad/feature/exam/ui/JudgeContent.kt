@@ -280,7 +280,33 @@ private fun TrapItemRow(
                     modifier = Modifier.weight(1f)
                 )
 
-                if (trapResult.caught) {
+                if (trapResult.verdict == null) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        shape = CircleShape
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(
+                                horizontal = Dimens.badgeHorizontalPadding,
+                                vertical = Dimens.badgeVerticalPadding
+                            ),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Dimens.xs)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Gavel,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(Dimens.iconSizeXs)
+                            )
+                            Text(
+                                text = stringResource(R.string.judge_not_judged),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                } else if (trapResult.caught) {
                     Surface(
                         color = MaterialTheme.colorScheme.tertiaryContainer,
                         shape = CircleShape
@@ -352,11 +378,13 @@ private fun TrapItemRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Text(
-                text = trapResult.trap.toReasonString(index),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (trapResult.verdict != null && trapResult.verdict.reason.isNotBlank()) {
+                Text(
+                    text = trapResult.verdict.reason,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

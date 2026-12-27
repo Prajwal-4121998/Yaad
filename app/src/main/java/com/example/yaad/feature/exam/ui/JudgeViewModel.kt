@@ -80,6 +80,8 @@ class JudgeViewModel @Inject constructor(
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
+    private val cachedVerdicts = mutableMapOf<Pair<String, String>, Verdict>()
+
     private val _uiState = MutableStateFlow(JudgeUiState())
     val uiState: StateFlow<JudgeUiState> = _uiState.asStateFlow()
 
@@ -94,6 +96,7 @@ class JudgeViewModel @Inject constructor(
     private fun loadResults(results: List<ExamResult>) {
         val currentLast = _uiState.value.lastRunResults
         if (currentLast != results) {
+            cachedVerdicts.clear()
             val answered = results.filter { it.reply is ExamReply.Grounded }.take(10)
             _uiState.update {
                 it.copy(
@@ -193,38 +196,45 @@ class JudgeViewModel @Inject constructor(
     }
 
     private fun handleRunJudge(pauseMs: Long = 4000) {
+        val state = _uiState.value
+        val toJudgeList = state.lastRunResults.filter { it.reply is ExamReply.Grounded && it.verdict == GradeVerdict.PASS }
+        val totalToJudge = toJudgeList.size
+
         _uiState.update {
             it.copy(
                 isBusy = true,
                 errorSection = null,
-                runningJudgeProgress = Pair(0, _uiState.value.answeredResults.size)
+                runningJudgeProgress = Pair(0, totalToJudge)
             )
         }
         viewModelScope.launch(ioDispatcher) {
             try {
-                val state = _uiState.value
-                val total = state.answeredResults.size
-                val evaluatedPairs = mutableListOf<AgreementPair>()
-                val verdictList = mutableListOf<Verdict?>()
-                val caughtList = mutableListOf<CaughtAnswer>()
-                val cachedVerdicts = mutableMapOf<Pair<String, String>, Verdict>()
+                var callCount = 0
                 var consecutiveNotJudged = 0
                 var stoppedEarly = false
+                var currentJudgedIndex = 0
 
-                for ((index, result) in state.answeredResults.withIndex()) {
-                    _uiState.update { it.copy(runningJudgeProgress = Pair(index + 1, total)) }
+                val executingJudge = object : Judge {
+                    override suspend fun judge(question: String, answer: String): Verdict? {
+                        if (stoppedEarly) return null
 
-                    val q = result.case.question
-                    val a = (result.reply as ExamReply.Grounded).text
-                    val key = Pair(q, a)
+                        val key = Pair(question, answer)
+                        val cached = cachedVerdicts[key]
+                        currentJudgedIndex++
+                        _uiState.update { it.copy(runningJudgeProgress = Pair(currentJudgedIndex, totalToJudge)) }
 
-                    val v = cachedVerdicts[key] ?: run {
-                        if (index > 0 && pauseMs > 0) {
+                        if (cached != null) {
+                            return cached
+                        }
+
+                        if (callCount > 0 && pauseMs > 0) {
                             delay(pauseMs)
                         }
+                        callCount++
+
                         val verdict = try {
                             withTimeoutOrNull(90_000L) {
-                                judge.judge(q, a)
+                                judge.judge(question, answer)
                             }
                         } catch (e: CancellationException) {
                             throw e
@@ -232,33 +242,21 @@ class JudgeViewModel @Inject constructor(
                             println(e.javaClass.name)
                             null
                         }
+
                         if (verdict != null) {
                             cachedVerdicts[key] = verdict
+                            consecutiveNotJudged = 0
+                        } else {
+                            consecutiveNotJudged++
+                            if (consecutiveNotJudged >= 2) {
+                                stoppedEarly = true
+                            }
                         }
-                        verdict
-                    }
-
-                    if (v == null) {
-                        consecutiveNotJudged++
-                    } else {
-                        consecutiveNotJudged = 0
-                    }
-
-                    verdictList.add(v)
-
-                    val mine = state.grades[index] == true
-                    val judgePassed = v?.passed
-                    evaluatedPairs.add(AgreementPair(q, mine, judgePassed))
-
-                    if (result.verdict == GradeVerdict.PASS && v != null && !v.passed) {
-                        caughtList.add(CaughtAnswer(question = q, answer = a, reason = v.reason))
-                    }
-
-                    if (consecutiveNotJudged >= 2) {
-                        stoppedEarly = true
-                        break
+                        return verdict
                     }
                 }
+
+                val judgments = judgeExam(state.lastRunResults, executingJudge, pauseMs = 0)
 
                 if (stoppedEarly) {
                     _uiState.update {
@@ -271,16 +269,28 @@ class JudgeViewModel @Inject constructor(
                     return@launch
                 }
 
-                val agreementRes = agreement(evaluatedPairs)
+                val evaluatedPairs = mutableListOf<AgreementPair>()
+                val verdictList = mutableListOf<Verdict?>()
+                val caughtList = mutableListOf<CaughtAnswer>()
 
-                val cachingJudge = object : Judge {
-                    override suspend fun judge(question: String, answer: String): Verdict? {
-                        val key = Pair(question, answer)
-                        return cachedVerdicts[key]
+                for ((index, result) in state.answeredResults.withIndex()) {
+                    val q = result.case.question
+                    val a = (result.reply as ExamReply.Grounded).text
+                    val key = Pair(q, a)
+                    val v = cachedVerdicts[key]
+
+                    verdictList.add(v)
+
+                    val mine = state.grades[index] == true
+                    val judgePassed = v?.passed
+                    evaluatedPairs.add(AgreementPair(q, mine, judgePassed))
+
+                    if (result.verdict == GradeVerdict.PASS && v != null && !v.passed) {
+                        caughtList.add(CaughtAnswer(question = q, answer = a, reason = v.reason))
                     }
                 }
 
-                val judgments = judgeExam(state.lastRunResults, cachingJudge, pauseMs = 0)
+                val agreementRes = agreement(evaluatedPairs)
                 val wordScore = state.lastRunResults.count { it.verdict == GradeVerdict.PASS }
                 val withJudgeSc = judgments.count { judgment ->
                     judgment.result.verdict == GradeVerdict.PASS && when (val status = judgment.status) {
