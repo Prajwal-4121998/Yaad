@@ -3,7 +3,7 @@ package com.example.yaad.debug
 data class SampleNote(val title: String, val text: String)
 
 val sampleNotes = listOf(
-    SampleNote("Light bill", "MSEDCL electricity bill 1847 rupees. Last date 22 Dec. Pay by UPI. Consumer number 160230458812."),
+//    SampleNote("Light bill", "MSEDCL electricity bill 1847 rupees. Last date 29 Dec. Pay by UPI. Consumer number 160230458812."),
     SampleNote("Dentist", "Dr. Kulkarni dentist appointment Friday 19 Dec at 5:30 PM, Gangapur Road. Take the old X-ray."),
     SampleNote("Doodh aur ande", "Ghar jaate time doodh aur ande lene hain. Paneer bhi lena, 250 gram."),
     SampleNote("Mummy ki dawai", "Mummy ki dawai khatam ho rahi hai. Medical se lani hai, Sunday se pehle."),

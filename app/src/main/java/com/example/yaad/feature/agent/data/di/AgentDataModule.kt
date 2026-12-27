@@ -76,7 +76,7 @@ abstract class AgentDataModule {
 
         @Provides
         @Singleton
-        fun provideSearchNotesTool(noteFinder: NoteFinder): SearchNotesTool = SearchNotesTool(noteFinder)
+        fun provideSearchNotesTool(noteFinder: NoteFinder, clock: Clock): SearchNotesTool = SearchNotesTool(noteFinder, clock)
 
         @Provides
         @Singleton

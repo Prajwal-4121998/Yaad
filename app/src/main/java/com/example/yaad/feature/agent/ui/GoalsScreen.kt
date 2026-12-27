@@ -1307,7 +1307,7 @@ private fun ToolAction.toGoalsFormattedActionText(isCalling: Boolean): String = 
     }
     is ToolAction.SetReminder -> {
         if (isCalling) stringResource(R.string.goals_action_setting_reminder)
-        else stringResource(R.string.goals_action_set_reminder, message, whenText)
+        else stringResource(R.string.goals_action_set_reminder, message, whenText.toFormattedReminderString())
     }
     ToolAction.ListTasks -> {
         if (isCalling) stringResource(R.string.goals_action_listing_tasks)
@@ -1330,7 +1330,7 @@ private fun ToolAction.toGoalsChangeText(): String = when (this) {
         }
     }
     is ToolAction.SetReminder -> {
-        stringResource(R.string.goals_change_set_reminder, message, whenText)
+        stringResource(R.string.goals_change_set_reminder, message, whenText.toFormattedReminderString())
     }
     is ToolAction.Search -> stringResource(R.string.goals_action_searched, query)
     ToolAction.ListTasks -> stringResource(R.string.goals_action_listed_tasks)

@@ -174,8 +174,8 @@ Place the EmbeddingGemma model file (`.litertlm`) onto the target device filesys
 # Run Feature-Specific Tests (e.g. Ask domain)
 .\gradlew.bat :app:testDebugUnitTest --tests "com.example.yaad.feature.ask.domain.*"
 
-# Seed Debug Test Notes
-adb shell am broadcast -n com.example.yaad/com.example.yaad.debug.SeedNotesReceiver
+# Auto-seeded Debug Notes
+- Sample notes are automatically seeded on app startup in debug mode via `DebugAutoSeederProvider`.
 ```
 
 ### Automated Verification Script
@@ -198,7 +198,7 @@ $content = Get-Content README.md -Raw
 ---
 
 ## Debug Architecture & Seed Data
-- Debug utilities and `SeedNotesReceiver` reside strictly within `app/src/debug` and are automatically excluded from production releases via manifest merging rules.
+- Debug utilities and `DebugAutoSeederProvider` reside strictly within `app/src/debug` and are automatically excluded from production releases via manifest merging rules.
 - Test corpus includes: **16 sample notes + 1 injection test note + 5 dated test notes**.
 
 ---

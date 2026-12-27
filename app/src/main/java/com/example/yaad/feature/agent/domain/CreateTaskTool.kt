@@ -35,8 +35,19 @@ class CreateTaskTool(
     }
 
     override suspend fun run(args: Map<String, JsonElement>): ToolResult {
-        val act = action(args) as ToolAction.AddTask
-        val added = taskStore.addIfNew(act.title, act.due)
+        val title = args.text("title").trim()
+        if (title.isBlank()) {
+            throw ToolError("Task title cannot be blank.")
+        }
+        val dueText = args.textOrNull("due")
+        val due = dueText?.let {
+            try {
+                LocalDate.parse(it)
+            } catch (e: DateTimeParseException) {
+                throw ToolError("Invalid due date: $it")
+            }
+        }
+        val added = taskStore.addIfNew(title, due)
         val outcome = if (added) ToolOutcome.Done else ToolOutcome.AlreadyDone
         val json = buildJsonObject {
             put("success", JsonPrimitive(added))

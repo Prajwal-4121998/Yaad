@@ -2,9 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application tools:node="merge">
-        <receiver
-            android:name="com.example.yaad.debug.SeedNotesReceiver"
-            android:exported="true"
-            tools:ignore="ExportedReceiver" />
+        <provider
+            android:name="com.example.yaad.debug.DebugAutoSeederProvider"
+            android:authorities="${applicationId}.debugautoseeder"
+            android:exported="false" />
     </application>
 </manifest>

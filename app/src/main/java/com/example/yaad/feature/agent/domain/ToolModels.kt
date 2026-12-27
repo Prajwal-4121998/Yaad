@@ -78,7 +78,10 @@ data class RunResult(
     val name: String? = null
 )
 
-class ToolError(message: String) : Exception(message)
+class ToolError(
+    message: String,
+    val badTimeShape: String? = null
+) : Exception(message)
 
 fun Map<String, JsonElement>.textOrNull(key: String): String? {
     val element = this[key] ?: return null

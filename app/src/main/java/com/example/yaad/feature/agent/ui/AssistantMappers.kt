@@ -16,8 +16,14 @@ import com.example.yaad.feature.agent.domain.ToolAction
 import com.example.yaad.feature.agent.domain.ToolOutcome
 import com.example.yaad.feature.agent.domain.ToolStep
 import com.example.yaad.feature.agent.domain.ToolStepKind
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
 
 fun ToolStep.toIcon(): ImageVector = when (kind) {
     ToolStepKind.SearchNotes -> Icons.Outlined.Search
@@ -73,7 +79,40 @@ fun ToolAction.toFormattedDescription(): String = when (this) {
             stringResource(R.string.assistant_action_add_task, title)
         }
     }
-    is ToolAction.SetReminder -> stringResource(R.string.assistant_action_set_reminder, message, whenText)
+    is ToolAction.SetReminder -> stringResource(R.string.assistant_action_set_reminder, message, whenText.toFormattedReminderString())
     ToolAction.ListTasks -> "List tasks"
     is ToolAction.ShowPlan -> "Plan: ${items.joinToString(", ")}"
+}
+
+fun String.toFormattedReminderString(
+    locale: Locale = Locale.getDefault(),
+    zone: ZoneId = ZoneId.systemDefault()
+): String {
+    val raw = this.trim()
+    val normalized = if (raw.length > 10 && raw[10] == ' ') {
+        raw.substring(0, 10) + 'T' + raw.substring(11)
+    } else {
+        raw
+    }
+
+    val zonedDateTime = try {
+        ZonedDateTime.parse(normalized)
+    } catch (_: Exception) {
+        try {
+            OffsetDateTime.parse(normalized).atZoneSameInstant(zone)
+        } catch (_: Exception) {
+            try {
+                Instant.parse(normalized).atZone(zone)
+            } catch (_: Exception) {
+                try {
+                    LocalDateTime.parse(normalized).atZone(zone)
+                } catch (_: Exception) {
+                    null
+                }
+            }
+        }
+    } ?: return this
+
+    val formatter = DateTimeFormatter.ofPattern("EEE, d MMM yyyy, h:mm a", locale).withZone(zonedDateTime.zone)
+    return formatter.format(zonedDateTime)
 }

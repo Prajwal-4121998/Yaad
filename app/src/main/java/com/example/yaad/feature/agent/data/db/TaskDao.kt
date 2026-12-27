@@ -4,6 +4,9 @@ import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Transaction
+import com.example.yaad.feature.agent.domain.TaskItem
+import com.example.yaad.feature.agent.domain.TaskMatcher
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -25,10 +28,22 @@ interface TaskDao {
 
     @Transaction
     suspend fun addIfNew(title: String, due: String?): Boolean {
-        if (countOpenMatching(title, due) > 0) {
+        val trimmedTitle = title.trim()
+        val openEntities = getOpenTasks()
+        val openItems = openEntities.map { entity ->
+            TaskItem(
+                id = entity.id,
+                title = entity.title,
+                due = entity.due?.let { LocalDate.parse(it) },
+                done = entity.done
+            )
+        }
+        val dueLocalDate = due?.let { LocalDate.parse(it) }
+        val duplicate = TaskMatcher.findDuplicate(openItems, trimmedTitle, dueLocalDate)
+        if (duplicate != null) {
             return false
         }
-        insert(TaskEntity(title = title, due = due, done = false))
+        insert(TaskEntity(title = trimmedTitle, due = due, done = false))
         return true
     }
 }

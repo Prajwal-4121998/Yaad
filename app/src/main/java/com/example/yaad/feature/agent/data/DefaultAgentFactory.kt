@@ -40,7 +40,7 @@ class DefaultAgentFactory @Inject constructor(
     override fun create(gate: ApprovalGate, style: AgentStyle): Agent {
         val tools = listOf(
             MakePlanTool(),
-            SearchNotesTool(noteFinder),
+            SearchNotesTool(noteFinder, clock),
             ListTasksTool(taskStore),
             CreateTaskTool(taskStore),
             SetReminderTool(reminderScheduler, clock)

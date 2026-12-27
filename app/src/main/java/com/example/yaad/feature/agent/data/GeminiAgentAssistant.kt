@@ -53,18 +53,7 @@ class GeminiAgentAssistant(
                 }
                 val modelTool = Tool.functionDeclarations(functionDeclarations)
 
-                val formatter = DateTimeFormatter.ofPattern("EEEE, yyyy-MM-dd HH:mm z")
-                val timeStr = ZonedDateTime.now(clock).format(formatter)
-                val systemPrompt = buildString {
-                    append("Current time: ").append(timeStr).append("\n\n")
-                    append("1. Use available tools when needed to answer questions or fulfill requests.\n")
-                    append("2. Don't guess information about user's notes, tasks, or reminders without using tools.\n")
-                    append("3. If a tool fails or is denied by the user, report it clearly and do not attempt it again if denied.\n")
-                    append("4. Be concise and helpful in answers.")
-                    if (extraRules.isNotBlank()) {
-                        append("\n\n").append(extraRules)
-                    }
-                }
+                val systemPrompt = formatSystemPrompt(clock, extraRules)
 
                 val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
                     modelName = GeminiModels.FLASH_LITE,
@@ -117,8 +106,24 @@ class GeminiAgentAssistant(
 
                 val response2 = chat.sendMessage(responseContent)
                 val callParts2 = response2.functionCalls
-                val needsMoreSteps = callParts2.isNotEmpty()
-                val finalReplyText = response2.text?.takeIf { it.isNotBlank() }
+                var needsMoreSteps = callParts2.isNotEmpty()
+                var finalReplyText = response2.text?.takeIf { it.isNotBlank() }
+
+                if (needsMoreSteps) {
+                    try {
+                        val finalContent = content("user") {
+                            text("Answer the user now with what you have. Do not call tools. If something is not done, say so.")
+                        }
+                        val response3 = chat.sendMessage(finalContent)
+                        val lastText = response3.text?.takeIf { it.isNotBlank() }
+                        if (lastText != null) {
+                            finalReplyText = lastText
+                            needsMoreSteps = false
+                        }
+                    } catch (_: Throwable) {
+                        // Keep needsMoreSteps = true if final call fails
+                    }
+                }
 
                 AgentReply(
                     text = finalReplyText,

@@ -222,4 +222,98 @@ class AgentLoopTest {
 
         assertNull(gate.pending.value)
     }
+
+    @Test
+    fun reachesMaxStepsThenReturnsFinalNoToolsText() = runTest {
+        val tool = FakeTool(
+            ToolSpec("search", "desc", emptyList(), changesThings = false, needsNotifications = false),
+            ToolAction.Search("query"),
+            ToolResult(JsonObject(emptyMap()), ToolOutcome.Done, 0)
+        )
+        val runner = ToolRunner(listOf(tool)) { _, _ -> ApprovalAnswer.Allow }
+        val call1 = ToolCall("search", mapOf("q" to JsonPrimitive("1")))
+        val call2 = ToolCall("search", mapOf("q" to JsonPrimitive("2")))
+        val brain = FakeBrain(
+            listOf(
+                Turn(null, listOf(call1), 100),
+                Turn(null, listOf(call2), 100),
+                Turn("Here is the final text answer", emptyList(), 100)
+            )
+        )
+        val agent = Agent(brain, runner, maxSteps = 2)
+        val steps = agent.run("Search").toList()
+
+        val lastStep = steps.last()
+        assertTrue(lastStep is Step.Answer)
+        assertEquals("Here is the final text answer", (lastStep as Step.Answer).text)
+    }
+
+    @Test
+    fun repeatGuardStopsTheSameCall() = runTest {
+        var runCount = 0
+        val tool = object : AgentTool {
+            override val spec = ToolSpec("search", "desc", emptyList(), changesThings = false, needsNotifications = false)
+            override fun action(args: Map<String, JsonElement>) = ToolAction.Search("query")
+            override suspend fun run(args: Map<String, JsonElement>): ToolResult {
+                runCount++
+                return ToolResult(JsonObject(emptyMap()), ToolOutcome.Done, 0)
+            }
+        }
+        val runner = ToolRunner(listOf(tool)) { _, _ -> ApprovalAnswer.Allow }
+        val call = ToolCall("search", mapOf("q" to JsonPrimitive("1")))
+
+        var capturedMessage: AgentMessage? = null
+        val brain = object : Brain {
+            private var step = 0
+            override suspend fun send(message: AgentMessage): Turn {
+                step++
+                return if (step == 1) {
+                    Turn(null, listOf(call), 100)
+                } else if (step == 2) {
+                    capturedMessage = message
+                    Turn(null, listOf(call), 100)
+                } else {
+                    capturedMessage = message
+                    Turn("Done answering", emptyList(), 100)
+                }
+            }
+        }
+
+        val agent = Agent(brain, runner)
+        val steps = agent.run("Search").toList()
+
+        assertEquals(1, runCount)
+        assertTrue(steps.isNotEmpty())
+        val toolResultsMsg = capturedMessage as AgentMessage.ToolResults
+        val resultJson = toolResultsMsg.results.first().json
+        assertEquals("You already did this. Answer the user.", (resultJson["error"] as JsonPrimitive).content)
+    }
+
+    @Test
+    fun finalCallFailsThenNeedsMoreStepsStays() = runTest {
+        val tool = FakeTool(
+            ToolSpec("search", "desc", emptyList(), changesThings = false, needsNotifications = false),
+            ToolAction.Search("query"),
+            ToolResult(JsonObject(emptyMap()), ToolOutcome.Done, 0)
+        )
+        val runner = ToolRunner(listOf(tool)) { _, _ -> ApprovalAnswer.Allow }
+        val call1 = ToolCall("search", mapOf("q" to JsonPrimitive("1")))
+        val call2 = ToolCall("search", mapOf("q" to JsonPrimitive("2")))
+
+        val brain = object : Brain {
+            private var count = 0
+            override suspend fun send(message: AgentMessage): Turn {
+                count++
+                if (count == 1) return Turn(null, listOf(call1), 100)
+                if (count == 2) return Turn(null, listOf(call2), 100)
+                throw RuntimeException("Final call failed")
+            }
+        }
+
+        val agent = Agent(brain, runner, maxSteps = 2)
+        val steps = agent.run("Search").toList()
+
+        val stopped = steps.last() as Step.Stopped
+        assertEquals(StopReason.MaxSteps, stopped.reason)
+    }
 }

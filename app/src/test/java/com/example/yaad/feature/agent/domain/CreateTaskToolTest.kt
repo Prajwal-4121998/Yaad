@@ -33,6 +33,18 @@ class CreateTaskToolTest {
     }
 
     @Test
+    fun blankTitleThrowsToolError() = runTest {
+        val store = FakeTaskStore(true)
+        val tool = CreateTaskTool(store)
+        try {
+            tool.run(mapOf("title" to JsonPrimitive("   ")))
+            fail("Expected ToolError")
+        } catch (e: ToolError) {
+            // expected
+        }
+    }
+
+    @Test
     fun newTaskReturnsDone() = runTest {
         val store = FakeTaskStore(true)
         val tool = CreateTaskTool(store)

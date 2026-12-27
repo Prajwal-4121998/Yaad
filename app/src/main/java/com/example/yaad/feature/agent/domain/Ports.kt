@@ -38,7 +38,11 @@ interface ReminderScheduler {
 
 sealed interface AgentMessage {
     data class Goal(val text: String) : AgentMessage
-    data class ToolResults(val results: List<ToolResult>) : AgentMessage
+    data class ToolResults(
+        val results: List<ToolResult>,
+        val promptText: String? = null,
+        val noTools: Boolean = false
+    ) : AgentMessage
 }
 
 data class Turn(

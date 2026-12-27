@@ -4,6 +4,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 
 class Agent(
     private val brain: Brain,
@@ -17,6 +19,7 @@ class Agent(
         var currentMessage: AgentMessage = AgentMessage.Goal(goal)
         var changedCount = 0
         val callCounts = mutableMapOf<Pair<String, Map<String, JsonElement>>, Int>()
+        val executedCalls = mutableMapOf<Pair<String, Map<String, JsonElement>>, ToolOutcome>()
 
         for (stepIndex in 0 until maxSteps) {
             val turn = try {
@@ -59,6 +62,9 @@ class Agent(
                     return@flow
                 }
 
+                val previousOutcome = executedCalls[callKey]
+                val isRepeat = previousOutcome != null && previousOutcome != ToolOutcome.Denied
+
                 val action = try {
                     runner.getAction(call)
                 } catch (e: Throwable) {
@@ -76,27 +82,48 @@ class Agent(
                     return@flow
                 }
 
-                val runResult = runner.run(call)
-                val changed = runResult.step.outcome == ToolOutcome.Done && runner.changesThings(call.name)
+                if (isRepeat) {
+                    val resultStep = Step.Result(action, ToolOutcome.Failed, false)
+                    steps.add(resultStep)
+                    emit(resultStep)
 
-                if (changed) {
-                    changedCount++
-                    realChangeOccurredInTurn = true
-                }
-
-                val resultStep = Step.Result(action, runResult.step.outcome, changed)
-                steps.add(resultStep)
-                emit(resultStep)
-
-                toolResults.add(
-                    ToolResult(
-                        json = runResult.json,
-                        outcome = runResult.step.outcome,
-                        sentCount = runResult.sentCount,
-                        id = call.id,
-                        name = call.name
+                    val repeatJson = buildJsonObject {
+                        put("error", JsonPrimitive("You already did this. Answer the user."))
+                    }
+                    toolResults.add(
+                        ToolResult(
+                            json = repeatJson,
+                            outcome = ToolOutcome.Failed,
+                            sentCount = 0,
+                            id = call.id,
+                            name = call.name
+                        )
                     )
-                )
+                } else {
+                    val runResult = runner.run(call)
+                    val outcome = runResult.step.outcome
+                    executedCalls[callKey] = outcome
+
+                    val changed = outcome == ToolOutcome.Done && runner.changesThings(call.name)
+                    if (changed) {
+                        changedCount++
+                        realChangeOccurredInTurn = true
+                    }
+
+                    val resultStep = Step.Result(action, outcome, changed)
+                    steps.add(resultStep)
+                    emit(resultStep)
+
+                    toolResults.add(
+                        ToolResult(
+                            json = runResult.json,
+                            outcome = outcome,
+                            sentCount = runResult.sentCount,
+                            id = call.id,
+                            name = call.name
+                        )
+                    )
+                }
             }
 
             if (realChangeOccurredInTurn) {
@@ -106,8 +133,35 @@ class Agent(
             currentMessage = AgentMessage.ToolResults(toolResults)
         }
 
-        val stopped = Step.Stopped(StopReason.MaxSteps, steps.toList(), 0)
-        steps.add(stopped)
-        emit(stopped)
+        val finalMessage = when (val msg = currentMessage) {
+            is AgentMessage.ToolResults -> msg.copy(
+                promptText = "Answer the user now with what you have. Do not call tools. If something is not done, say so.",
+                noTools = true
+            )
+            is AgentMessage.Goal -> AgentMessage.ToolResults(
+                results = emptyList(),
+                promptText = "Answer the user now with what you have. Do not call tools. If something is not done, say so.",
+                noTools = true
+            )
+        }
+
+        val finalTurn = try {
+            brain.send(finalMessage)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            null
+        }
+
+        val finalText = finalTurn?.text?.takeIf { it.isNotBlank() }
+        if (finalText != null) {
+            val answer = Step.Answer(finalText, steps.toList(), finalTurn.tokens)
+            steps.add(answer)
+            emit(answer)
+        } else {
+            val stopped = Step.Stopped(StopReason.MaxSteps, steps.toList(), 0)
+            steps.add(stopped)
+            emit(stopped)
+        }
     }
 }
